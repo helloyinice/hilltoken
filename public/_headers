@@ -73,4 +73,11 @@
 /media/hills/v/*
   Cache-Control: public, max-age=31536000, immutable
 
-# 2026-12-09：三份算力基金内部工作稿已从线上撤销，对应 noindex 规则一并移除
+# 2026-12-09：三份算力基金内部工作稿已从线上撤销
+# 显式禁止缓存，避免 CDN 里残留的旧副本继续对外提供内容
+/notes/7fweyruz2fay/*
+  Cache-Control: no-store, max-age=0
+/notes/j39moeaxd2iq/*
+  Cache-Control: no-store, max-age=0
+/notes/yu92se8dqt5f/*
+  Cache-Control: no-store, max-age=0
