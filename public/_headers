@@ -73,11 +73,4 @@
 /media/hills/v/*
   Cache-Control: public, max-age=31536000, immutable
 
-# 未公开稿（unlisted）：不进搜索引擎索引
-# 页面内另有 <meta name="robots" content="noindex">，这里做响应头层兜底
-/notes/7fweyruz2fay/*
-  X-Robots-Tag: noindex, nofollow, noarchive
-/notes/j39moeaxd2iq/*
-  X-Robots-Tag: noindex, nofollow, noarchive
-/notes/yu92se8dqt5f/*
-  X-Robots-Tag: noindex, nofollow, noarchive
+# 2026-12-09：三份算力基金内部工作稿已从线上撤销，对应 noindex 规则一并移除
