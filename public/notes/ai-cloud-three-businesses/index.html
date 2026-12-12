@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 云不是一门生意，是三门 | HillToken｜山外有词</title>
+<meta name="description" content="市场笼统说的 AI 云，其实是三门赚钱逻辑完全不同的生意：传统云赚迁移成本、新云赚 AI 负载增长、算力租赁赚设备利用率。用 CoreWeave 财报、中国智算中心利用率与全球云份额数据，拆开三门生意的护城河、单位经济与估值逻辑。">
+<meta name="theme-color" content="#f5f2ea">
+<style>
+:root{
+  --paper:#f5f2ea;--paper-2:#eeeae0;--white:#fffdf8;
+  --ink:#141414;--ink-2:#4a4a48;--ink-3:#7b7972;
+  --rule:rgba(20,20,20,.16);--rule-strong:#141414;
+  --signal:#ff4b18;--signal-text:#b8320d;--signal-soft:#f9dfd2;
+  --max:1240px;--gutter:clamp(20px,4vw,48px);
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+  --serif:"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC","SimSun",Georgia,serif;
+  --latin:"Iowan Old Style","Baskerville",Georgia,"Times New Roman",serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;min-width:320px;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.7;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none;text-underline-offset:4px}
+a:hover{text-decoration:underline;text-decoration-thickness:1px}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 var(--gutter)}
+.mono{font-family:var(--mono)}
+.dot{display:inline-block;width:7px;height:7px;background:var(--signal);flex:none}
+::selection{background:var(--signal);color:#fff}
+:focus-visible{outline:2px solid var(--signal);outline-offset:3px}
+.mast{border-bottom:1px solid var(--rule)}
+.mast-top{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;padding:22px 0 16px}
+.mast-brand{display:flex;align-items:center;gap:13px}
+.mast-logo{width:52px;height:52px;flex:none;display:block}
+.mast-logo:hover{text-decoration:none;opacity:.82}
+.mast-logo img{display:block;width:100%;height:100%}
+.mast-wordmark{font-family:var(--serif);font-size:21px;font-weight:700;line-height:1.2}
+.mast-wordmark span{font-family:var(--mono);font-size:10.5px;font-weight:400;color:var(--ink-3);letter-spacing:.12em;display:block;margin-top:4px;text-transform:uppercase}
+.mast-meta{text-align:right;font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--ink-3);line-height:1.7;text-transform:uppercase}
+.mast-nav{display:flex;align-items:center;justify-content:space-between;gap:20px;border-top:1px solid var(--rule);padding:12px 0}
+.mast-nav nav{display:flex;flex-wrap:wrap;gap:20px;font-size:13px;color:var(--ink-2)}
+.mast-nav a:hover{color:var(--signal-text);text-decoration:none}
+.hero{padding:clamp(38px,6vw,64px) 0 0}
+.eyebrow{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);margin-bottom:20px;flex-wrap:wrap}
+.hero-title{font-family:var(--serif);font-size:clamp(2.3rem,6vw,4.4rem);font-weight:700;line-height:1.16;letter-spacing:-.01em;margin:0}
+.hero-title em{font-style:normal;color:var(--signal-text)}
+.hero-rule{height:2px;background:linear-gradient(to right,var(--signal) 0 64px,var(--rule-strong) 64px 100%);margin:26px 0 0}
+.hero-lower{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(24px,5vw,72px);padding:28px 0 clamp(40px,5vw,60px)}
+.hero-intro p{color:var(--ink-2);font-size:15px;max-width:44em}
+.hero-intro p+p{margin-top:10px}
+.hero-kicker{font-family:var(--serif)!important;font-size:20px!important;color:var(--ink)!important;font-weight:700;margin-bottom:12px!important}
+.stats{display:flex;flex-direction:column;justify-content:center}
+.stat{display:grid;grid-template-columns:minmax(96px,.5fr) 1fr;align-items:baseline;gap:14px;border-bottom:1px solid var(--rule);padding:11px 0}
+.stat:last-child{border-bottom:0}
+.stat-num{font-family:var(--latin);font-size:clamp(1.7rem,3vw,2.6rem);line-height:1;letter-spacing:-.03em;color:var(--signal-text)}
+.stat-label{font-size:12.5px;color:var(--ink-3)}
+.sec{padding-bottom:clamp(44px,6vw,72px)}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:20px;border-top:2px solid var(--rule-strong);padding-top:15px;margin-bottom:26px;flex-wrap:wrap}
+.sec-head-left{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
+.sec-no{font-family:var(--mono);font-size:11.5px;letter-spacing:.14em;color:var(--signal-text);text-transform:uppercase}
+.sec-head h2{font-family:var(--serif);font-size:clamp(1.35rem,2.4vw,1.85rem);font-weight:700;line-height:1.3;margin:0}
+.sec-aside{font-size:12.5px;color:var(--ink-3)}
+.prose{max-width:56em}
+.prose p{font-size:15.5px;color:var(--ink-2);margin:0 0 14px}
+.prose p strong{color:var(--ink)}
+.prose h3{font-family:var(--serif);font-size:1.15rem;font-weight:700;margin:26px 0 10px;padding-left:10px;border-left:3px solid var(--signal)}
+.lead{font-family:var(--serif);font-size:clamp(1.1rem,2vw,1.4rem);color:var(--ink)!important;line-height:1.6}
+.figure{border:1px solid var(--rule);background:var(--white);padding:16px 14px 10px;margin:20px 0 8px}
+.figure .chart{width:100%;height:auto;display:block}
+.fig-cap{font-size:12px;color:var(--ink-3);line-height:1.6;padding-top:10px;margin-top:8px;border-top:1px solid var(--rule)}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.cards.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.card{border-top:2px solid var(--rule-strong);border-bottom:1px solid var(--rule);padding:16px 20px 20px 0;min-width:0}
+.card+.card{padding-left:20px;border-left:1px solid var(--rule)}
+.card-top{font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--signal-text);text-transform:uppercase}
+.card h3{font-family:var(--serif);font-size:1.1rem;font-weight:700;margin:9px 0 7px;line-height:1.35}
+.card p{font-size:13px;color:var(--ink-2);line-height:1.65;margin:0}
+.versus{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--rule);background:var(--white)}
+.vcol{padding:22px 24px}
+.vcol+.vcol{border-left:1px solid var(--rule)}
+.vtag{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--signal-text)}
+.vcol.calm .vtag{color:var(--ink-3)}
+.vcol h3{font-family:var(--serif);font-size:1.15rem;margin:8px 0 12px}
+.vcol ul{margin:0;padding-left:18px;font-size:13.5px;color:var(--ink-2)}
+.vcol li{margin-bottom:9px;line-height:1.6}
+.quote{border-left:3px solid var(--signal);background:var(--white);padding:16px 20px;font-family:var(--serif);font-size:1.02rem;color:var(--ink);margin:0 0 18px}
+.quote cite{display:block;font-family:var(--mono);font-size:11px;color:var(--ink-3);font-style:normal;letter-spacing:.06em;margin-top:8px}
+.tbl-wrap{overflow-x:auto;margin:18px 0}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:640px}
+th{background:var(--ink);color:var(--paper);font-weight:600;text-align:left;padding:10px 12px;font-size:12px;letter-spacing:.02em;white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid var(--rule);color:var(--ink-2);vertical-align:top;line-height:1.55}
+tbody tr:nth-child(even){background:rgba(20,20,20,.025)}
+td strong{color:var(--ink)}
+.map-note{font-size:12px;color:var(--ink-3);line-height:1.7;border-top:1px solid var(--rule);padding-top:10px;margin-top:14px}
+.foot{border-top:1px solid var(--rule);padding:18px 0 40px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:12px;color:var(--ink-3)}
+.foot a:hover{color:var(--signal-text)}
+@media(max-width:860px){.cards,.cards.three{grid-template-columns:1fr 1fr}.card+.card{padding-left:0;border-left:0}}
+@media(max-width:760px){
+  .hero-lower{grid-template-columns:1fr}
+  .cards,.cards.three{grid-template-columns:1fr}
+  .versus{grid-template-columns:1fr}
+  .vcol+.vcol{border-left:0;border-top:1px solid var(--rule)}
+}
+@media print{.mast-nav{display:none}body{background:#fff}}
+</style>
+<link rel="icon" href="../../assets/brand-kit/favicon/favicon.svg" type="image/svg+xml">
+<link rel="alternate icon" href="../../assets/brand-kit/favicon/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="apple-touch-icon" href="../../assets/brand-kit/favicon/apple-touch-icon-180.png">
+<link rel="canonical" href="https://hilltoken.net/notes/ai-cloud-three-businesses/">
+<link rel="describedby" href="/llms.txt">
+<link rel="alternate" type="application/rss+xml" title="HillToken｜山外有词的更新" href="/rss.xml">
+<meta property="og:site_name" content="HillToken｜山外有词">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://hilltoken.net/notes/ai-cloud-three-businesses/">
+<meta property="og:image" content="https://hilltoken.net/assets/brand-kit/social/hilltoken-og-1200x630.png">
+<meta property="article:published_time" content="2026-12-12T10:15:00+08:00">
+</head>
+<body>
+<div class="wrap" id="top">
+ <header class="mast">
+  <div class="mast-top">
+   <div class="mast-brand">
+    <a class="mast-logo" href="/" aria-label="HillToken｜山外有词 · 返回首页"><img src="../../assets/brand-kit/logo/hilltoken-logo-square-paper.svg" alt="HillToken 方形米纸底字标" width="52" height="52"></a>
+    <div class="mast-wordmark">HillToken<span>山外有词 · 技术与观察</span></div>
+   </div>
+   <div class="mast-meta">Field Note / 025<br>AI Cloud · Three Businesses</div>
+  </div>
+  <div class="mast-nav">
+    <nav><a href="#split">01 / 三分天下</a><a href="#legacy">02 / 传统云</a><a href="#neo">03 / 新云</a><a href="#rental">04 / 算力租赁</a><a href="#compare">05 / 三本账</a><a href="#misread">06 / 认知误区</a><a href="#china">07 / 中国坐标</a><a href="#conclusion">08 / 结论</a></nav>
+    <span class="mono" style="font-size:11px;letter-spacing:.1em;color:var(--ink-3)">MIGRATION · WORKLOAD · UTILIZATION</span>
+  </div>
+ </header>
+
+ <section class="hero">
+  <div class="eyebrow"><span class="dot"></span>01 / AI Cloud</div>
+  <h1 class="hero-title">AI 云不是一门生意，<br>是<em>三门</em></h1>
+  <div class="hero-rule"></div>
+  <div class="hero-lower">
+   <div class="hero-intro">
+    <p class="hero-kicker">传统云赚迁移成本，新云赚工作负载增长，算力租赁赚设备利用率。</p>
+    <p>市场上把「AI 云」当一个词来用，仿佛它是一门生意。但把财报和利用率数据摊开，会看到三种截然不同的赚钱逻辑：一种靠客户搬不走，一种靠需求涨得快，一种靠机器转得满。三者共用「云」的名字，护城河、成本结构、风险与估值方法却几乎没有交集。</p>
+    <p>本文以 CoreWeave 的公开财报、中国智算中心利用率调查与全球云厂商份额为一手证据，逐门拆解：它们到底赚谁的钱，凭什么赚钱，又在什么条件下会亏钱。把它们放进同一张对照表，结论很清楚——笼统地说「看好 AI 云」，等于什么都没说。</p>
+   </div>
+   <div class="stats">
+    <div class="stat"><span class="stat-num">63–68<small>%</small></span><span class="stat-label">AWS、Azure、Google 合计占全球云基础设施份额</span></div>
+    <div class="stat"><span class="stat-num">&lt;1<small>%</small></span><span class="stat-label">英国云市场年度供应商切换率（CMA 2025）</span></div>
+    <div class="stat"><span class="stat-num">+168<small>%</small></span><span class="stat-label">CoreWeave 2025 营收增速，达 51.3 亿美元</span></div>
+    <div class="stat"><span class="stat-num">36.8<small>%</small></span><span class="stat-label">中国智能算力实际使用率（信通院 2025）</span></div>
+   </div>
+  </div>
+ </section>
+
+ <section class="sec" id="split">
+  <div class="sec-head">
+   <div class="sec-head-left"><span class="sec-no">01 / Three Businesses</span><h2>「AI 云」的三个完全不同的内核</h2></div>
+   <span class="sec-aside">同名，不同生意</span>
+  </div>
+  <div class="prose">
+   <p class="lead">三门生意的一句话版本：传统云卖黏性，新云卖增长，算力租赁卖周转率。赚钱的来源不同，决定了各自最该盯的指标也不同。</p>
+  </div>
+  <figure class="figure"><svg class="chart" viewBox="0 0 920 300" role="img" aria-label="AI云三门生意框架图">
+      <text x="20" y="24" font-size="13" font-weight="700" fill="#16212f">市场说的「AI 云」= 三门生意，三种赚钱逻辑</text>
+      <rect x="360" y="40" width="200" height="46" rx="10" fill="#141414"/>
+      <text x="460" y="68" text-anchor="middle" font-size="15" font-weight="800" fill="#f5f2ea">AI 云</text>
+      <line x1="460" y1="86" x2="460" y2="106" stroke="#94a3b8" stroke-width="1.5"/>
+      <line x1="160" y1="106" x2="760" y2="106" stroke="#94a3b8" stroke-width="1.5"/>
+      <line x1="160" y1="106" x2="160" y2="126" stroke="#94a3b8" stroke-width="1.5"/>
+      <line x1="460" y1="106" x2="460" y2="126" stroke="#94a3b8" stroke-width="1.5"/>
+      <line x1="760" y1="106" x2="760" y2="126" stroke="#94a3b8" stroke-width="1.5"/>
+      <g font-family="-apple-system,PingFang SC,sans-serif">
+        <rect x="30" y="126" width="260" height="150" rx="12" fill="#eff6ff" stroke="#2563eb"/>
+        <rect x="30" y="126" width="260" height="5" rx="2" fill="#2563eb"/>
+        <text x="48" y="158" font-size="15" font-weight="800" fill="#1d4ed8">① 传统云</text>
+        <text x="48" y="182" font-size="11.5" fill="#475569">赚客户迁移成本</text>
+        <text x="48" y="206" font-size="11" fill="#334155">客户搬进来就难搬走</text>
+        <text x="48" y="226" font-size="11" fill="#334155">看：留存率 · 切换率</text>
+        <text x="48" y="246" font-size="11" fill="#334155">代表：AWS / Azure / 阿里云</text>
+        <text x="48" y="266" font-size="10" fill="#94a3b8">卖的是「黏性」</text>
+
+        <rect x="330" y="126" width="260" height="150" rx="12" fill="#f5f0ff" stroke="#7c3aed"/>
+        <rect x="330" y="126" width="260" height="5" rx="2" fill="#7c3aed"/>
+        <text x="348" y="158" font-size="15" font-weight="800" fill="#6d28d9">② 新云</text>
+        <text x="348" y="182" font-size="11.5" fill="#475569">赚 AI 工作负载增长</text>
+        <text x="348" y="206" font-size="11" fill="#334155">需求涨得快，它涨得更快</text>
+        <text x="348" y="226" font-size="11" fill="#334155">看：增速 · 合同储备</text>
+        <text x="348" y="246" font-size="11" fill="#334155">代表：CoreWeave / Nebius</text>
+        <text x="348" y="266" font-size="10" fill="#94a3b8">卖的是「增长」</text>
+
+        <rect x="630" y="126" width="260" height="150" rx="12" fill="#fff7ed" stroke="#ea580c"/>
+        <rect x="630" y="126" width="260" height="5" rx="2" fill="#ea580c"/>
+        <text x="648" y="158" font-size="15" font-weight="800" fill="#c2410c">③ 算力租赁</text>
+        <text x="648" y="182" font-size="11.5" fill="#475569">赚设备利用率</text>
+        <text x="648" y="206" font-size="11" fill="#334155">机器跑得越满越赚钱</text>
+        <text x="648" y="226" font-size="11" fill="#334155">看：利用率 · 回本周期</text>
+        <text x="648" y="246" font-size="11" fill="#334155">代表：智算中心 / 算力商</text>
+        <text x="648" y="266" font-size="10" fill="#94a3b8">卖的是「周转率」</text>
+      </g>
+    </svg>
+   <figcaption class="fig-cap">图 01 · AI 云的三门生意。三者都以「云」为名，但赚钱逻辑、核心指标与代表玩家完全不同。把三者混为一谈去估值，是常见误判。</figcaption>
+  </figure>
+ </section>
+
+ <section class="sec" id="legacy">
+  <div class="sec-head">
+   <div class="sec-head-left"><span class="sec-no">02 / Legacy Cloud</span><h2>传统云：客户搬进来的那一天，就开始收租</h2></div>
+   <span class="sec-aside">迁移成本 · 数据引力 · 黏性现金流</span>
+  </div>
+  <div class="prose">
+   <p>传统云的门道不在「卖了多少算力」，而在「客户走不走」。企业把数据库、业务系统、身份权限和开发工具搬上云之后，迁移的代价高到令人却步：英国竞争与市场管理局（CMA）2025 年调查显示，云基础设施的年度供应商切换率<strong>低于 1%</strong>；直接切换成本——数据抽取、流程重构、集成重平台化、停机损失——相当于原始平台投资的 <strong>25%–50%</strong>。</p>
+   <p>更隐蔽的是「数据引力」和出站流量费。数据留在云里是免费的，取出来却按每 GB 约 0.08–0.10 美元计费；50TB 数据每次迁出可能花费数千美元。加上每家云厂 200 多个专有服务构成的技术锁定，客户理性地选择忍受现有供应商的报价，而不是付「离场税」。这就是传统云的护城河：一套靠迁移成本锁住的续费现金流。</p>
+   <p>AI 对这门生意而言是<strong>增量，不是颠覆</strong>。2025 年第四季度全球云基础设施支出达 1,109 亿美元，同比增长 29%；AWS 以约 32% 份额居首，Azure 约 22%，三巨头合计占 63%–68%。AWS 当季末待履约订单总额 2,440 亿美元。存量客户在原有云上追加 AI 负载，就像租户续租时多租一间房——房东的收租逻辑没变。</p>
+  </div>
+  <figure class="figure"><svg class="chart" viewBox="0 0 900 240" role="img" aria-label="全球云基础设施份额与低切换率">
+      <text x="20" y="22" font-size="12.5" font-weight="700" fill="#16212f">全球云基础设施份额（2025 Q4，Omdia / Synergy 口径）</text>
+      <g font-size="12">
+        <rect x="20" y="40" width="576" height="34" fill="#2563eb"/><text x="308" y="62" text-anchor="middle" fill="#fff" font-weight="700">AWS 32%</text>
+        <rect x="596" y="40" width="396" height="34" fill="#60a5fa"/><text x="794" y="62" text-anchor="middle" fill="#fff" font-weight="700">Azure 22%</text>
+        <rect x="20" y="82" width="216" height="26" fill="#93c5fd"/><text x="128" y="100" text-anchor="middle" fill="#1e3a8a" font-weight="700">Google 12%</text>
+        <rect x="236" y="82" width="540" height="26" fill="#e2e8f0"/><text x="506" y="100" text-anchor="middle" fill="#475569" font-weight="700">其他 34%</text>
+      </g>
+      <line x1="20" y1="132" x2="880" y2="132" stroke="#e2e8f0"/>
+      <text x="20" y="160" font-size="12.5" font-weight="700" fill="#16212f">黏性的证据</text>
+      <g font-size="12" fill="#334155">
+        <text x="20" y="188">• 年度供应商切换率 &lt; 1%（英国 CMA 2025）　　• 直接切换成本 = 原始平台投资的 25%–50%</text>
+        <text x="20" y="214">• 出站流量费约 $0.08–0.10/GB　　• 每家云厂 200+ 专有服务构成技术锁定</text>
+      </g>
+    </svg>
+   <figcaption class="fig-cap">图 02 · 传统云的份额格局与黏性证据。份额集中、切换率极低，是「收租型」现金流的两个支柱。来源：Omdia、Synergy Research Group、CMA 2025、Back4app 与行业研究汇编。</figcaption>
+  </figure>
+  <div class="quote">传统云赚的是「客户住进来之后」的钱。护城河不是算力便宜，而是搬走的代价太大。<cite>综合 CMA 2025 与企业 TCO 研究</cite></div>
+ </section>
+
+ <section class="sec" id="neo">
+  <div class="sec-head">
+   <div class="sec-head-left"><span class="sec-no">03 / Neocloud</span><h2>新云：站在模型和芯片之间，赌需求涨得更快</h2></div>
+   <span class="sec-aside">CoreWeave · 合同储备 · 高增长高杠杆</span>
+  </div>
+  <div class="prose">
+   <p>新云（neocloud）不是传统云的缩小版，而是为 AI 负载从零设计的云。CoreWeave 是最典型的样本：2025 年成为历史上最快突破 50 亿美元年营收的云平台，全年营收 <strong>51.3 亿美元、同比增长 168%</strong>，运营 43 个数据中心、超过 850MW 活跃电力，九家头部模型厂商中有九家是其客户。到 2026 年第一季度，营收 backlog 已接近 <strong>1,000 亿美元</strong>，活跃电力突破 1GW。</p>
+   <p>它的赚钱逻辑是「赚 AI 工作负载增长」：客户不再做实验，而是把 AI 投入生产，训练和推理需求持续放大，新云靠专门优化的 GPU 集群、网络与调度承接这波增量。与传统云不同，新云的增长来自<strong>新增的需求</strong>，不是存量客户的续费；估值看的是增速与合同储备，而不是当期利润。</p>
+   <p>代价同样鲜明。CoreWeave 2025 年净亏损 <strong>11.7 亿美元</strong>，全年毛利率约 24%，财务费用高达 12.3 亿美元；年初最大客户占收入 backlog 达 85%，虽在一年内降到 35% 以下，客户集中仍是结构性风险。它的模式是「按已签合同去融资建产能」——backlog 是抵押品，增长是信用，一旦 AI 资本开支节奏放缓，杠杆会反向放大风险。</p>
+  </div>
+  <figure class="figure"><svg class="chart" viewBox="0 0 900 300" role="img" aria-label="CoreWeave 营收与合同储备增长">
+      <text x="20" y="22" font-size="12.5" font-weight="700" fill="#16212f">CoreWeave：营收（柱，亿美元）与合同储备 backlog（线，亿美元）</text>
+      <g font-size="11.5" fill="#334155">
+        <line x1="70" y1="250" x2="880" y2="250" stroke="#cbd5e1"/>
+        <rect x="120" y="222" width="90" height="28" fill="#c4b5fd"/><text x="165" y="216" text-anchor="middle" fill="#6d28d9" font-weight="700">9.8</text>
+        <rect x="250" y="210" width="90" height="40" fill="#a78bfa"/><text x="295" y="204" text-anchor="middle" fill="#6d28d9" font-weight="700">12.1</text>
+        <rect x="380" y="136" width="90" height="114" fill="#818cf8"/><text x="425" y="130" text-anchor="middle" fill="#4338ca" font-weight="700">25.8</text>
+        <rect x="510" y="84" width="90" height="166" fill="#6366f1"/><text x="555" y="78" text-anchor="middle" fill="#4338ca" font-weight="700">36.6</text>
+        <rect x="640" y="62" width="90" height="188" fill="#4f46e5"/><text x="685" y="56" text-anchor="middle" fill="#3730a3" font-weight="700">51.3</text>
+        <text x="165" y="270" text-anchor="middle" fill="#64748b">2025Q1</text>
+        <text x="295" y="270" text-anchor="middle" fill="#64748b">2025Q2</text>
+        <text x="425" y="270" text-anchor="middle" fill="#64748b">2026Q1</text>
+        <text x="555" y="270" text-anchor="middle" fill="#64748b">2026Q2</text>
+        <text x="685" y="270" text-anchor="middle" fill="#64748b">2025全年</text>
+      </g>
+      <g font-size="11.5">
+        <polyline points="165,205 295,180 425,150 555,90 685,44" fill="none" stroke="#ea580c" stroke-width="2.5"/>
+        <circle cx="165" cy="205" r="3.5" fill="#ea580c"/><circle cx="295" cy="180" r="3.5" fill="#ea580c"/>
+        <circle cx="425" cy="150" r="3.5" fill="#ea580c"/><circle cx="555" cy="90" r="3.5" fill="#ea580c"/><circle cx="685" cy="44" r="4.5" fill="#ea580c"/>
+        <text x="700" y="40" fill="#c2410c" font-weight="700">668 → 994 亿</text>
+      </g>
+      <text x="20" y="294" font-size="10.5" fill="#94a3b8">注：柱为单季营收（2025Q1–2026Q2）与 2025 全年营收；橙线为 backlog 规模示意（2025 年末 668 亿 → 2026Q1 994 亿）。口径不同，仅示增长趋势。来源：CoreWeave 财报与股东信。</text>
+    </svg>
+   <figcaption class="fig-cap">图 03 · CoreWeave 的营收与合同储备快速放大。营收高增长与巨额 backlog 是新云的核心叙事，但净亏损、财务费用与客户集中度是同一枚硬币的反面。</figcaption>
+  </figure>
+  <div class="versus">
+   <div class="vcol">
+    <span class="vtag">Upside / 结构性机会</span>
+    <h3>新云为何能给高估值</h3>
+    <ul>
+      <li>营收同比增长 168%，历史上最快破 50 亿美元的云平台。</li>
+      <li>Backlog 近 1,000 亿美元，多年合同锁定可见现金流。</li>
+      <li>站在模型与芯片之间，研发训练转推理都需其调度能力。</li>
+    </ul>
+   </div>
+   <div class="vcol calm">
+    <span class="vtag">Downside / 结构性风险</span>
+    <h3>高增长的另一面</h3>
+    <ul>
+      <li>2025 年净亏 11.7 亿美元，财务费用 12.3 亿美元。</li>
+      <li>最大客户占 backlog 从 85% 降至 35% 以下，但仍高度集中。</li>
+      <li>「按合同融资建产能」模式，对利率与资本开支周期敏感。</li>
+    </ul>
+   </div>
+  </div>
+ </section>
+
+ <section class="sec" id="rental">
+  <div class="sec-head">
+   <div class="sec-head-left"><span class="sec-no">04 / Compute Rental</span><h2>算力租赁：本质是一门重资产的周转生意</h2></div>
+   <span class="sec-aside">设备利用率 · 回本周期 · 折旧</span>
+  </div>
+  <div class="prose">
+   <p>第三门生意最容易被误读成「科技股」。算力租赁是买来 GPU 服务器、建智算中心、按卡时出租——赚的是<strong>设备利用率</strong>的钱。机器跑满，摊薄折旧和电费后才有利润；一旦空转，折旧照提、电费照付，立刻亏损。中国信息通信研究院数据显示，2025 年全国智算设施供给 38 亿卡时、使用 14 亿卡时，<strong>整体使用率仅 36.8%</strong>；浪潮人工智能研究院监测的全国智算中心 GPU 平均利用率约 30%，三四线国产算力集群甚至低至 10%–22%，部分集群闲置率达 70%–80%。</p>
+   <p>分化极其剧烈。万卡级大型集群上架率普遍超过 70%，但服务器利用率仍在 25%–40% 之间，投资回报期长达 6–8 年，运营前 2–3 年亏损风险极高；千卡级项目中，面向混合训推的头部项目利用率可达 60%–85%、盈利丰厚，而多数国资与西部项目只有 25%–45%，长期亏损。一线品牌（英伟达、昇腾）生态完整、满负荷运转，中小品牌 GPU 则大量闲置。</p>
+   <p>最锋利的风险是<strong>折旧与技术迭代的赛跑</strong>。GPU 技术迭代周期约 12 个月，会计折旧却是 4–6 年（部分厂商已收紧到 2–3 年）；按行业测算，H800 级节点即便满租也要 13.6 年才能收回投资，而折旧期只有 4 年——「未回本先过时」悬在所有从业者头上。这门生意更接近重资产租赁，而不是高毛利科技：头部 AIDC 靠长协把预租率做到 70%–80%，算力租赁商长约模式净利率约 15%，现货模式则普遍亏损。</p>
+  </div>
+  <figure class="figure"><svg class="chart" viewBox="0 0 900 280" role="img" aria-label="中国智算中心利用率分层">
+      <text x="20" y="22" font-size="12.5" font-weight="700" fill="#16212f">中国智算中心利用率分层（信通院 / 浪潮 / 行业调查综合口径）</text>
+      <g font-size="12" fill="#334155">
+        <text x="20" y="58">全国整体使用率</text>
+        <rect x="200" y="46" width="110.4" height="22" fill="#ea580c"/><text x="320" y="62" fill="#c2410c" font-weight="700">36.8%</text>
+        <text x="20" y="96">万卡集群服务器</text>
+        <rect x="200" y="84" width="120" height="22" fill="#fb923c"/><text x="330" y="100" fill="#c2410c" font-weight="700">25%–40%</text>
+        <text x="20" y="134">千卡头部项目</text>
+        <rect x="200" y="122" width="255" height="22" fill="#16a34a"/><text x="465" y="138" fill="#15803d" font-weight="700">60%–85%（盈利）</text>
+        <text x="20" y="172">国资 / 西部千卡</text>
+        <rect x="200" y="160" width="135" height="22" fill="#f59e0b"/><text x="345" y="176" fill="#b45309" font-weight="700">25%–45%（多亏损）</text>
+        <text x="20" y="210">三四线国产集群</text>
+        <rect x="200" y="198" width="66" height="22" fill="#dc2626"/><text x="276" y="214" fill="#b91c1c" font-weight="700">10%–22%</text>
+      </g>
+      <text x="20" y="252" font-size="11" fill="#94a3b8">回本参照：万卡集群投资回报期 6–8 年，前 2–3 年亏损风险高；GPU 技术迭代约 12 个月，会计折旧 4–6 年。</text>
+      <text x="20" y="270" font-size="10.5" fill="#94a3b8">注：各口径不完全一致，用于呈现利用率梯度与分化，不宜直接相加。来源：中国信通院、浪潮人工智能研究院、《让 500 座智算中心好用又赚钱》调查。</text>
+    </svg>
+   <figcaption class="fig-cap">图 04 · 中国智算中心利用率的分层。全国平均 36.8%，但头部项目与三四线集群是两个世界。利用率是这门生意的生命线。</figcaption>
+  </figure>
+  <div class="quote">算力租赁赚的是周转率的钱：同样的卡，跑得越满越赚，空转就是亏钱。它不是科技股估值，而是重资产租赁估值。<cite>综合信通院与行业投资回报测算</cite></div>
+ </section>
+
+ <section class="sec" id="compare">
+  <div class="sec-head">
+   <div class="sec-head-left"><span class="sec-no">05 / Three P&Ls</span><h2>三本账，放在同一张桌上</h2></div>
+   <span class="sec-aside">护城河 · 关键指标 · 估值方法</span>
+  </div>
+  <div class="prose"><p>三门生意的差别，最终会落到具体的经营指标和估值方法上。把决定性的维度并列，差异一目了然——它们几乎不该用同一套估值框架。</p></div>
+  <div class="tbl-wrap"><table>
+   <thead><tr><th>维度</th><th>传统云</th><th>新云</th><th>算力租赁</th></tr></thead>
+   <tbody>
+    <tr><td><strong>赚谁的钱</strong></td><td>存量客户续费，靠迁移成本锁定</td><td>AI 工作负载增量，需求涨得快</td><td>设备利用率，机器转得满</td></tr>
+    <tr><td><strong>护城河</strong></td><td>数据引力、专有服务、切换成本</td><td>调度与工程能力、长约合同储备</td><td>低成本电力与卡源、长协客户</td></tr>
+    <tr><td><strong>核心指标</strong></td><td>留存率、年切换率（&lt;1%）</td><td>营收增速、backlog、客户集中度</td><td>利用率、预租率、单卡回本周期</td></tr>
+    <tr><td><strong>成本结构</strong></td><td>规模效应摊薄，边际成本低</td><td>重资本开支 + 高财务费用</td><td>折旧 + 电费为主，刚性极强</td></tr>
+    <tr><td><strong>关键风险</strong></td><td>反垄断与数据可携监管</td><td>客户集中、利率与 capex 周期</td><td>利用率不足、GPU 迭代折旧</td></tr>
+    <tr><td><strong>适用估值</strong></td><td>稳定现金流（贴现 / 市盈率）</td><td>增长与合同储备（市销 / 订单）</td><td>重资产回报（IRR / 回本期）</td></tr>
+   </tbody>
+  </table></div>
+  <p class="map-note">口径提醒：三类主体的财务披露口径不同（营收、backlog、利用率分别来自财报、公司与第三方调查），表中指标用于呈现商业模式差异，不构成可直接横向比较的财务数据。</p>
+ </section>
+
+ <section class="sec" id="misread">
+  <div class="sec-head">
+   <div class="sec-head-left"><span class="sec-no">06 / Misreadings</span><h2>三个把三门生意混为一谈的常见误区</h2></div>
+   <span class="sec-aside">同名不同命</span>
+  </div>
+  <div class="cards three">
+   <div class="card"><div class="card-top">误区 01</div><h3>用「需求爆发」一句话打包所有云</h3><p>AI 需求增长对传统云是加成、对新云是主业、对算力租赁是利用率考验。同一句「AI 带动云增长」，落到三门生意上的含义完全不同。</p></div>
+   <div class="card"><div class="card-top">误区 02</div><h3>用增速给算力租赁估值</h3><p>算力租赁的命门是利用率和回本周期，不是营收增速。一家利用率 30%、回本 8 年的智算中心，增长再快也可能是亏损扩张。</p></div>
+   <div class="card"><div class="card-top">误区 03</div><h3>把高增长当成已经赚钱</h3><p>CoreWeave 营收增长 168%，同期净亏 11.7 亿美元。增长叙事与盈利能力是两件事，合同储备也不是利润。</p></div>
+  </div>
+  <div class="prose"><p>拆解的意义在于：同样看到「AI 云」三个字，传统云看的是客户会不会走，新云看的是需求能不能持续，算力租赁看的是机器能不能转满。三套问题，三套答案。把它们装进同一个估值模型，是分析里最隐蔽的错误。</p></div>
+ </section>
+
+ <section class="sec" id="china">
+  <div class="sec-head">
+   <div class="sec-head-left"><span class="sec-no">07 / China Lens</span><h2>把框架放回中国坐标</h2></div>
+   <span class="sec-aside">2025 数据 · 信通院 / Omdia / Gartner</span>
+  </div>
+  <div class="prose">
+   <p>中国的三门生意同样轮廓分明。传统云侧，2025 年云计算市场规模 10,692 亿元、同比增长 29%；按 Gartner 口径，中国 IaaS 份额为阿里云 32.8%、华为云 13.6%、腾讯云 9.1%——这是典型的黏性格局。新云侧，IDC 首次独立定义「AI 云」市场，2025 年规模 567 亿元，阿里云占 38.1%、火山引擎 20.4%、百度云 9.4%，云厂用 AI 负载重新切分蛋糕。</p>
+   <p>算力租赁侧则是最拥挤也最分化的一环：全国在用智算中心超 500 个、在建及规划近 400 个，而整体利用率只有 36.8%。三大运营商、公有云厂、第三方算力服务商与地方国资平台四类主体同台，头部预租率 70%–80%，中小项目大量闲置——正是「名义过剩、有效短缺」的写照。</p>
+  </div>
+  <figure class="figure"><svg class="chart" viewBox="0 0 900 210" role="img" aria-label="中国AI云与传统云份额">
+      <text x="20" y="22" font-size="12.5" font-weight="700" fill="#16212f">中国 IaaS 份额（Gartner 2025）</text>
+      <g font-size="11.5">
+        <rect x="20" y="34" width="295" height="28" fill="#2563eb"/><text x="167" y="53" text-anchor="middle" fill="#fff" font-weight="700">阿里云 32.8%</text>
+        <rect x="315" y="34" width="122" height="28" fill="#60a5fa"/><text x="376" y="53" text-anchor="middle" fill="#fff" font-weight="700">华为云 13.6%</text>
+        <rect x="437" y="34" width="82" height="28" fill="#93c5fd"/><text x="478" y="53" text-anchor="middle" fill="#1e3a8a" font-weight="700">腾讯云 9.1%</text>
+        <rect x="519" y="34" width="361" height="28" fill="#e2e8f0"/><text x="699" y="53" text-anchor="middle" fill="#475569" font-weight="700">其他 44.5%</text>
+      </g>
+      <text x="20" y="104" font-size="12.5" font-weight="700" fill="#16212f">中国 AI 云份额（Omdia 2025，市场 567 亿元）</text>
+      <g font-size="11.5">
+        <rect x="20" y="116" width="343" height="28" fill="#7c3aed"/><text x="191" y="135" text-anchor="middle" fill="#fff" font-weight="700">阿里云 38.1%</text>
+        <rect x="363" y="116" width="184" height="28" fill="#a78bfa"/><text x="455" y="135" text-anchor="middle" fill="#fff" font-weight="700">火山引擎 20.4%</text>
+        <rect x="547" y="116" width="85" height="28" fill="#c4b5fd"/><text x="589" y="135" text-anchor="middle" fill="#4c1d95" font-weight="700">百度 9.4%</text>
+        <rect x="632" y="116" width="248" height="28" fill="#e2e8f0"/><text x="756" y="135" text-anchor="middle" fill="#475569" font-weight="700">其他 32.1%</text>
+      </g>
+      <text x="20" y="180" font-size="11" fill="#5b6b7f">同一批云厂，在「传统 IaaS」与「AI 云」两张榜单上份额重排——AI 正在重新切分存量格局，这正是新云逻辑在中国云厂内部的体现。</text>
+    </svg>
+   <figcaption class="fig-cap">图 05 · 中国云市场的两种份额图景。传统 IaaS 格局稳定，AI 云份额重排，说明即便是传统云巨头，也在用新云逻辑争夺 AI 增量。</figcaption>
+  </figure>
+ </section>
+
+ <section class="sec" id="conclusion">
+  <div class="sec-head">
+   <div class="sec-head-left"><span class="sec-no">08 / Conclusion</span><h2>四条结论与四个观察窗口</h2></div>
+   <span class="sec-aside">从命名回到生意本身</span>
+  </div>
+  <div class="cards">
+   <div class="card"><div class="card-top">01 / 黏性</div><h3>传统云是收租生意</h3><p>护城河是迁移成本和数据引力，年切换率不到 1%，AI 是存量客户身上的增量。</p></div>
+   <div class="card"><div class="card-top">02 / 增长</div><h3>新云是需求杠杆</h3><p>营收增速与合同储备是核心，高增长伴随高亏损、高杠杆与客户集中。</p></div>
+   <div class="card"><div class="card-top">03 / 周转</div><h3>算力租赁是重资产</h3><p>利用率是生命线，全国平均仅 36.8%，回本期 6–8 年，须按租赁而非科技股估值。</p></div>
+   <div class="card"><div class="card-top">04 / 方法</div><h3>先分类，再估值</h3><p>「看好 AI 云」不是有效判断；必须说清看好的是黏性、增长还是周转率。</p></div>
+  </div>
+  <div class="prose"><h3>值得持续跟踪的四个窗口</h3></div>
+  <div class="tbl-wrap"><table>
+   <thead><tr><th>#</th><th>观察指标</th><th>为什么重要</th></tr></thead>
+   <tbody>
+    <tr><td>1</td><td>云厂商年切换率是否回升、出站流量费是否取消</td><td>决定传统云「收租」护城河是否被监管与可携性削弱</td></tr>
+    <tr><td>2</td><td>CoreWeave 等新云的 backlog 转化率与净亏损收窄速度</td><td>验证「按合同融资建产能」模式能否穿越资本开支周期</td></tr>
+    <tr><td>3</td><td>中国智算中心利用率能否从 36.8% 抬升</td><td>决定 AIDC 是资产还是包袱，是算力租赁盈利的总开关</td></tr>
+    <tr><td>4</td><td>GPU 折旧年限与迭代周期的差距</td><td>「未回本先过时」是压在重资产模式上的达摩克利斯之剑</td></tr>
+   </tbody>
+  </table></div>
+  <p class="map-note">本文为商业模式的结构梳理与公开数据归纳，用于建立分析框架，不构成投资建议。数据来自 CoreWeave 公开财报与股东信、Synergy Research Group、Omdia、Gartner、IDC、中国信息通信研究院、CMA 2025 及行业公开调查，整理截至 2026-12-12；不同机构口径不可直接相加或横向比较。</p>
+ </section>
+
+ <footer class="foot">
+  <span>HillToken｜山外有词 · 技术与观察系列　/　数据来源：CoreWeave 财报、Synergy Research Group、Omdia、Gartner、IDC、中国信通院、英国 CMA 及公开报道，整理截至 2026-12-12</span>
+  <span><a href="#top">返回顶部 ↑</a></span>
+ </footer>
+</div>
+</body>
+</html>
