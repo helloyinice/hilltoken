@@ -53,7 +53,7 @@ body.home .hero-copy{
   pointer-events:none;
 }
 body.home .hero-copy .hero-title{
-  font-size:clamp(3.1rem,8.6vw,7.4rem);
+  font-size:clamp(2.6rem,5.8vw,5.2rem);
   line-height:1.18;
   opacity:var(--op,0);
   transform:translateY(var(--ty,26px));
@@ -74,11 +74,11 @@ body.home .hero-copy .hero-lower{
   transform:translateY(var(--lowty,26px));
 }
 body.home .hero-copy .hero-intro p{font-size:14.5px;line-height:1.7}
-body.home .hero-copy .hero-kicker{font-size:20px!important;margin-bottom:12px!important}
+body.home .hero-copy .hero-kicker{font-size:17px!important;margin-bottom:12px!important}
 body.home .hero-copy .hero-actions{margin:18px 0 14px}
 body.home .hero-copy .hero-meta{font-size:12px!important}
 body.home .hero-copy .stat{padding-bottom:10px}
-body.home .hero-copy .stat-num{font-size:clamp(2.2rem,3.6vw,3.3rem)}
+body.home .hero-copy .stat-num{font-size:clamp(1.8rem,2.8vw,2.6rem)}
 body.home.pinned .hero-copy{pointer-events:auto}
 
 /* ---------------- 固定顶栏：开场全透明，落定与纸色同底 ---------------- */
@@ -174,7 +174,7 @@ body.home.static .sticky{position:relative}
 @media (min-width:901px) and (max-height:840px){
   /* 固定在顶部的导航约 160px，留白必须让过它，否则 eyebrow 会被压在导航下沿 */
   body.home .hero-copy{padding-top:clamp(176px,23vh,208px)}
-  body.home .hero-copy .hero-title{font-size:clamp(2.6rem,5.9vw,4.4rem);line-height:1.14}
+  body.home .hero-copy .hero-title{font-size:clamp(2rem,4.8vw,3.5rem);line-height:1.14}
   body.home .hero-copy .hero-rule{margin-top:20px}
   body.home .hero-copy .hero-lower{padding-top:14px}
   body.home .hero-copy .hero-kicker{font-size:16px!important;margin-bottom:8px!important}
@@ -197,7 +197,7 @@ body.home.static .sticky{position:relative}
     transform:translate3d(0,var(--copyty,0),0);
     will-change:transform;
   }
-  body.home .hero-copy .hero-title{font-size:clamp(2.05rem,8.2vw,2.85rem);line-height:1.22}
+  body.home .hero-copy .hero-title{font-size:clamp(1.75rem,7vw,2.3rem);line-height:1.22}
   body.home .hero-copy .hero-rule{margin-top:clamp(22px,3vw,32px)}
   body.home .hero-copy .hero-lower{grid-template-columns:minmax(0,1fr);gap:0;padding-top:18px}
   body.home .hero-copy .stats,body.home .hero-copy .hero-meta{display:none}
@@ -209,7 +209,7 @@ body.home.static .sticky{position:relative}
   body.home .mast-top{padding:12px var(--gutter);gap:12px}
   body.home .mast-logo{width:52px;height:52px}
   body.home .mast-nav,body.home .mast-subscribe{display:none}
-  body.home .wm-en{font-size:22px}
+  body.home .wm-en{font-size:19px}
   body.home .wm-cn,body.home .wm-divider{font-size:17px}
 
   /* 菜单展开时，固定导航回到纸色墨字并浮在面板之上，X 才点得到 */

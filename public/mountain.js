@@ -38,7 +38,7 @@
   if(on)window.scrollTo({top:0,behavior:'instant'})
   body.classList.toggle('only-hills',on)
   focus.setAttribute('aria-pressed',on)
-  focus.textContent=on?'退出纯享':'纯享山景'
+  focus.setAttribute('aria-label',on?'退出纯享山景':'纯享山景')
   if(on)focus.focus({preventScroll:true})
   else focus.blur()
  }
@@ -59,34 +59,5 @@
     (active||scrollY<20)&&(!e.target.closest('button,input,textarea,select,a')||e.target===focus)){
      e.preventDefault();view(!active)
   }
- })
- // Wind synthesized in the browser. No audio request, microphone or autoplay.
- let audio
- const wind=$('#wind')
- wind.onclick=async()=>{
-  if(!audio){
-   audio=new AudioContext()
-   const length=audio.sampleRate*8,buf=audio.createBuffer(1,length,audio.sampleRate)
-   const data=buf.getChannelData(0)
-   for(let i=0;i<length;i++)data[i]=2*Math.random()-1
-   const source=audio.createBufferSource(),filter=audio.createBiquadFilter(),gain=audio.createGain()
-   source.buffer=buf;source.loop=true
-   filter.type='lowpass';filter.frequency.value=500;gain.gain.value=.18
-   const lfo=audio.createOscillator(),depth=audio.createGain()
-   lfo.frequency.value=.09;depth.gain.value=240
-   lfo.connect(depth).connect(filter.frequency);lfo.start()
-   source.connect(filter).connect(gain).connect(audio.destination);source.start()
-  }
-  const on=wind.getAttribute('aria-pressed')!=='true'
-  if(on)await audio.resume();else await audio.suspend()
-  wind.setAttribute('aria-pressed',on);wind.textContent='风声　'+(on?'开':'关')
- }
- window.addEventListener('scroll',()=>{
-   if(scrollY>100 && wind.getAttribute('aria-pressed')==='true')wind.click()
- },{passive:true})
- document.addEventListener('visibilitychange',()=>{
-  if(!audio)return
-  if(document.hidden)audio.suspend()
-  else if(wind.getAttribute('aria-pressed')==='true')audio.resume()
  })
 })()

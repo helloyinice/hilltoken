@@ -75,20 +75,13 @@
     });
   });
 
-  var motion = document.querySelector('#motion');
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){
     document.body.classList.add('flat','still');
     return;
   }
-  var stopped = matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData || /2g/.test(navigator.connection?.effectiveType||'');
-  function setMotion(){
-    motion.textContent=stopped?'播放山景':'暂停山景';
-    document.body.classList.toggle('still',!!stopped);
-    if(stopped) { vids.forEach(v=>v.pause()); prepare(vids[vi], false); }
-    else syncSources();
-  }
-  setMotion();
-  motion.onclick=function(){stopped=!stopped; setMotion(); if(!stopped)playVid(vids[vi]);};
+  var stopped = navigator.connection?.saveData || /2g/.test(navigator.connection?.effectiveType||'');
+  document.body.classList.toggle('still',!!stopped);
+  syncSources();
   var wantPlay = null, retryTimers = [], lastCt = -1, stalled = 0;
 
   // 轮播不能只依赖 timeupdate：Android Chrome 在省电 / 硬解状态下会节流甚至
