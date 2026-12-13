@@ -1,0 +1,48 @@
+---
+import Edition from '../components/Edition.astro'
+import {articles,words} from '../lib/explore'
+import {topics} from '../lib/library'
+const groups=topics.map(t=>({...t,rows:articles.filter(n=>t.ids.includes(n.order))}))
+const sky=[
+ ['infra',28,28],['capital',71,30],['cities',27,71],['create',73,72],
+ ['006',12,12],['009',49,17],['007',51,44],['008',88,12],['003',13,48],
+ ['004',15,88],['001',52,86],['005',88,54],['005a',89,89]
+]
+const captions=['AI Infra','商业与资本','城市与空间','技术与创造','产业链','AI 云','信用链','Token 价格','算力枢纽','香港地图','个人网站','FSD','缓存']
+const nodes=sky.map(([id,x,y],i)=>{
+ const t=groups.find(t=>t.id===id),a=articles.find(n=>n.order===id)
+ return {id,x,y,label:captions[i],title:t?.name||a.title,desc:t?.intro||a.description,href:t?'/topics/'+id+'/':a.external,
+ links:t?t.rows.map(n=>n.order):a.tags.map(t=>t.id),words:words.filter(w=>w.note.order===id)}
+})
+---
+<Edition title="知识星图" label="ATLAS" intro="挑一颗星，看看它连接哪些文章与词条。橙色是专题，白色是文章。">
+<div class="atlas">
+ <div class="sky">
+ <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+ {nodes.slice(0,4).map(t=>nodes.filter(n=>t.links.includes(n.id)).map(n=>
+ <line x1={t.x} x2={n.x} y1={t.y} y2={n.y} data-edge={t.id+' '+n.id}/>))}
+ </svg>
+ {nodes.map((n,i)=><button data-star={n.id} aria-pressed={i===0?'true':'false'} style={'left:'+n.x+'%;top:'+n.y+'%'} class={i<4?'hub':''}>{n.label}</button>)}
+ </div>
+ <div class="star-info" aria-live="polite">
+ {nodes.map((n,i)=><article hidden={i!==0}><small>{i<4?'TOPIC':'NOTE　/　'+n.id}</small><h2>{n.title}</h2><p>{n.desc}</p>
+ <div class="word-index">{n.words.map(w=><a href={'/words/#'+w.id}>{w.name}</a>)}</div>
+ <a href={n.href}>{i<4?'进入专题':'阅读全文'} ↗</a></article>)}
+ </div>
+</div>
+</Edition>
+<script>
+ const stars=document.querySelectorAll<HTMLButtonElement>('[data-star]')
+ function select(i:number){
+  stars.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)))
+  document.querySelectorAll<HTMLElement>('.star-info article').forEach((a,j)=>a.hidden=i!==j)
+  document.querySelectorAll<SVGElement>('[data-edge]').forEach(l=>l.classList.toggle('lit',l.dataset.edge!.split(' ').includes(stars[i].dataset.star!)))
+ }
+ let pinned=false
+ stars.forEach((s,i)=>{
+  s.onfocus=()=>select(i)
+  s.onclick=()=>{pinned=true;select(i)}
+  s.onpointerenter=e=>{if(!pinned && e.pointerType==='mouse')select(i)}
+ })
+ select(0)
+</script>

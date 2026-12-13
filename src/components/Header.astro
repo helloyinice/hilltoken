@@ -1,5 +1,8 @@
 ---
-const nav = [{'label': '首页', 'href': '/'}, {'label': '文章', 'href': '/notes/'}, {'label': '专题', 'href': '/topics/'}, {'label': '关于', 'href': '/about/'}, {'label': '搜索', 'href': '/notes/#search'}];
+const nav = [
+ ['首页','/'],['文章','/notes/'],['词典','/words/'],['实验室','/labs/'],
+ ['碎片','/fragments/'],['此刻','/now/'],['关于','/about/']
+].map(([label,href])=>({label,href}))
 ---
 
 <header class="mast" id="mast">
@@ -17,7 +20,7 @@ const nav = [{'label': '首页', 'href': '/'}, {'label': '文章', 'href': '/not
       {nav.map((item) => <a class="mast-nav-link" href={item.href}>{item.label}</a>)}
     </nav>
 
-    <a class="btn btn-dark btn-sm mast-subscribe" href="/rss.xml" aria-label="订阅 HillToken｜山外有词的 RSS 更新">订阅 RSS <span class="sub-arrow" aria-hidden="true">→</span></a>
+    <a class="btn btn-dark btn-sm mast-subscribe" href="/map/" data-wander aria-label="随机探索，翻过这座山">⚄　翻过这座山 <span class="sub-arrow" aria-hidden="true">→</span></a>
 
     <button class="mast-toggle" id="mast-toggle" type="button" aria-expanded="false" aria-controls="mast-menu" aria-label="打开导航菜单">
       <span class="mast-toggle-text" aria-hidden="true">菜单</span>
@@ -37,7 +40,7 @@ const nav = [{'label': '首页', 'href': '/'}, {'label': '文章', 'href': '/not
         </li>
       ))}
     </ul>
-    <div class="mast-menu-foot">
+    <div class="mast-menu-foot"><a class="btn btn-ghost" href="/map/" data-wander>⚄　翻过这座山</a>
       <a class="btn btn-dark" href="/rss.xml">订阅 RSS <span class="sub-arrow" aria-hidden="true">→</span></a>
       <p class="mast-menu-note">HillToken｜山外有词<br />一个关于 AI、词语与创作的个人网站</p>
     </div>

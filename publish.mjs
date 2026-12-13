@@ -65,7 +65,7 @@ for(const n of notes){
  const mins=Math.max(1,Math.ceil(text.replace(/\s/g,'').length/450))
  const refs=k==='009'?'<p>原始资料　<a href="https://investors.coreweave.com/news/news-details/2026/CoreWeave-Reports-Strong-Fourth-Quarter-and-Fiscal-Year-2025-Results/">CoreWeave 2025 年业绩</a> · <a href="https://www.gov.uk/cma-cases/cloud-services-market-investigation">英国 CMA 云服务市场调查</a></p>':''
  const tools=`<div class="ht-guide"><a href="/notes/">← 文章库</a>　 /　约 ${mins} 分钟<details open><summary>阅读提要</summary><ol>${(guides[k]||[n.description]).map(t=>'<li>'+esc(t)+'</li>').join('')}</ol></details></div>`
- const after=`<aside class="ht-end">${refs}<div><button data-copy="${url}">复制链接</button><button data-copy="HillToken. 《${esc(title)}》. ${date.slice(0,10)}. ${url}">复制引用</button><a download href="/cards/${id}.png">下载分享卡</a><a href="index.md">Markdown</a><button id="ht-print">打印 / PDF</button></div><strong>延伸阅读</strong>${(related[k]||[]).map(o=>notes.find(x=>x.order===o)).filter(Boolean).map(x=>'<a href="'+x.external+'">'+esc(x.title)+' ↗</a>').join('')}</aside>`
+ const after=`<aside class="ht-end">${refs}<div><button data-copy="${url}">复制链接</button><button data-copy="HillToken. 《${esc(title)}》. ${date.slice(0,10)}. ${url}">复制引用</button><a download href="/cards/${id}.png">下载分享卡</a><a href="index.md">Markdown</a><button id="ht-print">打印 / PDF</button></div><strong>延伸阅读</strong><a href="/map/">知识星图 ↗</a><a href="/words/">山外词典 ↗</a>${(related[k]||[]).map(o=>notes.find(x=>x.order===o)).filter(Boolean).map(x=>'<a href="'+x.external+'">'+esc(x.title)+' ↗</a>').join('')}</aside>`
  const ld={'@context':'https://schema.org','@type':'Article',headline:title,datePublished:date,url,image:card,author:{'@type':'Person',name:'HillToken'}}
  html=html.replace(/<meta[^>]+(?:og:image|twitter:image)["'][^>]*>/gi,'').replace('</head>',`<meta property="og:image" content="${card}"><meta name="twitter:image" content="${card}"><link rel="stylesheet" href="/reader.css"><script defer src="/reader.js"></script>${/"@type"\s*:\s*"Article"/.test(html)?'':'<script type="application/ld+json">'+JSON.stringify(ld)+'</script>'}</head>`)
  .replace(/<\/h1>/i,'</h1>'+tools).replace(/(?=<footer\b|<\/body>)/i,after)
@@ -73,7 +73,7 @@ for(const n of notes){
 }
 write('search.json',JSON.stringify(index))
 write('llms-full.txt',full.join('\n---\n'))
-write('llms.txt',read('public/llms.txt').replace(/## 文章与记录[\s\S]*?## 订阅/,'## 文章与记录\n'+notes.map(n=>'- '+n.order+' '+n.title+' '+base+n.external+'\n  摘要：'+n.description).join('\n')+'\n\n## 订阅')+'\n\n文章库 '+base+'/notes/\n专题 '+base+'/topics/\n全文 '+base+'/llms-full.txt\n')
+write('llms.txt',read('public/llms.txt').replace(/## 文章与记录[\s\S]*?## 订阅/,'## 文章与记录\n'+notes.map(n=>'- '+n.order+' '+n.title+' '+base+n.external+'\n  摘要：'+n.description).join('\n')+'\n\n## 订阅')+'\n\n文章库 '+base+'/notes/\n专题 '+base+'/topics/\n山外词典 '+base+'/words/\n山外实验室 '+base+'/labs/\n星图 '+base+'/map/\n山间拾词 '+base+'/fragments/\n全文 '+base+'/llms-full.txt\n')
 const pages=fs.readdirSync('dist',{recursive:true}).filter(p=>p.endsWith('index.html'))
 write('sitemap.xml','<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+pages.map(p=>'<url><loc>'+base+'/'+p.slice(0,-10)+'</loc></url>').join('')+'</urlset>')
 write('robots.txt','User-agent: *\nAllow: /\nSitemap: '+base+'/sitemap.xml\n')

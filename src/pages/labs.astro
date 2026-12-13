@@ -1,0 +1,41 @@
+---
+import Edition from '../components/Edition.astro'
+import {article} from '../lib/explore'
+const steps=[
+ ['切分','输入文字被切成词元，转换为模型认识的编号。'],
+ ['排队','服务根据请求长度、模型和空闲资源，分配计算任务。'],
+ ['预填充','模型一次处理输入上下文，保存后续生成可以复用的计算结果。'],
+ ['解码','模型根据已有上下文给出下一个词元的概率，系统从中选出一个。'],
+ ['返回','词元转换为可显示的文字送到屏幕。生成还没结束，就回到解码步骤。']]
+const labs=[
+ ['price','降价后，账单会变小吗？','008','假设降价前的月收入为 100。调节单价与用量，看看两者如何一起改变收入。',[
+ ['价格下降','%',0,95,5,70],['用量倍数','倍',1,20,.5,3]],'收入指数 = 100 × 剩余单价比例 × 用量倍数。未扣除成本。'],
+ ['capacity','机房要忙多久才能回本？','009','假设一台设备每天可出租 24 小时，全年按 365 天估算。',[
+ ['购置成本','万元',5,50,1,20],['每小时租金','元',5,50,1,16],['计费利用率','%',0,100,5,70],['运行功率','千瓦',1,10,.5,4],['每度电价','元',.2,1.6,.1,.8]],'静态回本期 = 购置成本 ÷ 年净流入。按计费时长计算电费，未计闲置耗电、机房配套、维护、融资、税费与残值。'],
+ ['growth','时间怎样改变增长？','007','同样从 100 个单位起步，比较每年增加固定数量与按当年余额增长的差异。',[
+ ['年增长率','%',0,15,1,7],['持续时间','年',1,40,1,20]],'复合增长 = 100 × (1 + 年增长率) 的年数次方。固定增长每年只按最初的 100 计算。']]
+---
+<Edition title="山外实验室" label="HILL LABS" intro="改动一个数字，看看结论在哪一刻发生变化。所有数值都是演示假设。">
+<nav class="word-index"><a href="#journey">词元之旅</a><a href="#price">价格与用量</a><a href="#capacity">算力回本期</a><a href="#growth">复合增长</a><a href="/notes/hongkong-geo-map/">香港互动地图 ↗</a></nav>
+<section id="journey" class="journey">
+<small>01　 /　 FOLLOW A TOKEN</small><h2>一枚 Token 的旅程</h2>
+<div class="stops">{steps.map(([title],i)=><button aria-pressed={i===0}>{title}</button>)}</div>
+<div aria-live="polite">{steps.map(([,text],i)=><p hidden={i!==0}>{text}</p>)}</div>
+<button class="plain" id="step">下一站 →</button>　<a href={article('006').external}>读产业链全景 ↗</a>
+</section>
+{labs.map(([id,title,order,intro,inputs,hint],i)=>
+<form id={id} class="experiment">
+ <div><small>0{i+2}　/　EXPERIMENT</small><h2>{title}</h2><p>{intro}</p>
+ {inputs.map(([label,unit,min,max,step,value])=><label>{label} <span>{value} {unit}</span>
+ <input aria-label={label} data-unit={unit} type="range" min={min} max={max} step={step} value={value}/></label>)}
+ <button class="plain" type="reset">恢复默认 ↻</button>　<a href={article(order).external}>相关阅读 ↗</a></div>
+ <div class="lab-display"><output aria-live="polite"></output>
+ <svg viewBox="0 0 380 190" aria-hidden="true">
+ {[25,70,115,160].map(y=><line x1="10" x2="370" y1={y} y2={y} stroke="#ffffff22"/>)}
+ <path class="baseline" fill="none" stroke="#eee9da" stroke-dasharray="6 5" stroke-width="2"/>
+ <path class="scenario" fill="none" stroke="#ff6434" stroke-width="4"/>
+ <circle r="6" fill="#ff6434"/></svg>
+ <p class="legend"></p><p>{hint}</p></div>
+</form>)}
+</Edition>
+<script is:inline src="/lab.js"></script>

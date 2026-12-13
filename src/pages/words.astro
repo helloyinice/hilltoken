@@ -1,0 +1,12 @@
+---
+import Edition from '../components/Edition.astro'
+import Daily from '../components/Daily.astro'
+import {words} from '../lib/explore'
+---
+<Edition title="山外词典" label="LEXICON" intro="从一个词进入一篇文章，带着一个问题离开。">
+<Daily/>
+<div class="word-index">{words.map(w=><a href={'#'+w.id}>{w.name}</a>)}</div>
+{words.map(w=><article class="word-row" id={w.id}>
+<div><small>№ {w.number}　/　{w.en}</small><h2>{w.name}</h2></div>
+<div><p>{w.definition}</p><p class="ask">{w.question}</p><a href={w.note.external}>{w.note.title} ↗</a></div></article>)}
+</Edition>

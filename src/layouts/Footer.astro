@@ -1,9 +1,13 @@
 ---
+import {articles,words,paths,fragments} from '../lib/explore'
+import {topics} from '../lib/library'
 interface Props { note?: string; }
 const { note = '山外有词，词外有山。内容由站主本人维护，更新优先发布在这里。' } = Astro.props;
 ---
 
-<footer class="foot">
+<footer class="foot" data-paths={JSON.stringify(paths)} data-thoughts={JSON.stringify(fragments.map(f=>f.text))}>
+  <div class="wrap summit"><a href="/history/">山外年表　↗</a>
+  <span>{articles.length} 篇文章</span><span>{topics.length} 个专题</span><span>{words.length} 个词条</span><span id="age" data-start="2026-11-17">始于 2026.11.17</span></div>
   <div class="wrap foot-grid">
     <div class="foot-brand">
       <div class="wordmark">hilltoken<span class="accent">.</span>net</div>
@@ -11,7 +15,7 @@ const { note = '山外有词，词外有山。内容由站主本人维护，更�
     </div>
     <div class="foot-col">
       <h3>内容</h3>
-      <a href="/about/">关于这个名字</a>
+      <a href="/map/">知识星图</a><a href="/about/">关于这个名字</a>
       <a href="/topics/">研究专题</a>
       <a href="/notes/">文章与记录</a>
       <a href="/brand-kit/">品牌素材</a>
@@ -24,10 +28,10 @@ const { note = '山外有词，词外有山。内容由站主本人维护，更�
     </div>
     <div class="foot-col">
       <h3>保持联系</h3>
-      <a href="/rss.xml">RSS 订阅</a>
+      <a href="/rss.xml">RSS 订阅</a><button class="plain" id="theme-foot">切换昼夜</button>
     </div>
   </div>
-  <div class="wrap foot-bottom">
+  <div class="wrap last-thought"><a href="/fragments/" id="thought"></a></div><div class="wrap foot-bottom">
     <span>© 2026 HillToken｜山外有词 · Tokens beyond the hill.</span>
     <span><a href="/llms.txt">llms.txt</a><a href="/rss.xml">RSS</a><a href="#top">回到顶部 ↑</a></span>
   </div>

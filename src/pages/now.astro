@@ -1,0 +1,10 @@
+---
+import Edition from '../components/Edition.astro'
+import {articles} from '../lib/explore'
+---
+<Edition title="此刻" label="NOW　/　2026.12.13" intro="最近写下的、正在做的，还有没想明白的。">
+<div class="ideas">
+<article><small>01　/　最近写下</small><p>{articles[0].title}</p><a href={articles[0].external}>{articles[0].date}　阅读全文 ↗</a></article>
+<article><small>02　/　正在尝试</small><p>把文章里的假设做成滑块。读到一个判断时，可以亲手试试，换个数字它还成立吗？</p><a href="/labs/#price">试试价格实验 ↗</a></article>
+<article><small>03　/　留一个问题</small><p>如果生成一段文字只需要一秒，读完它却仍需要五分钟，接下来最稀缺的是什么？</p><a href="/fragments/">去读一段短想 ↗</a></article>
+</div></Edition>

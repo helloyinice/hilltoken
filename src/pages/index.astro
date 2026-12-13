@@ -1,4 +1,5 @@
 ---
+import Daily from '../components/Daily.astro'
 import Topics from '../components/Topics.astro'
 import {notes as archive} from '../lib/library'
 const featured=['009','007','006'].map(id=>archive.find(n=>n.order===id))
@@ -35,6 +36,7 @@ const heroAfter = site.heroTitleAfter.split('\n');
             {['hill-1-fuji-cloud','hill-2-bromo','hill-3-alps','hill-4-fuji-lake'].map((name,i)=>(
               <video class:list={['vid', {on:i===0}]} muted playsinline preload="none" data-hill={name}></video>
             ))}
+            <div class="starlight" aria-hidden="true">{Array.from({length:76},(_,i)=><i style={'left:'+(i*71%101)+'%;top:'+(i*i*43%97)+'%;opacity:'+(0.35+i%6/10)}/>)}</div>
           </div>
           <svg class="sym" viewBox="0 0 1024 1024" aria-hidden="true">
             <polyline class="ridge" id="ridge" points="116,672 356,326 538,566 704,392 908,672" />
@@ -67,18 +69,27 @@ const heroAfter = site.heroTitleAfter.split('\n');
           </div>
         </div>
 
-        <div class="ht-open"><div class="wrap"><p>山外有词，词外有山。</p><a href={archive[0].external}>最新文章　 /　{archive[0].title} ↗</a></div></div>
-        <button id="motion" type="button">暂停山景</button><span class="cue" id="cue" aria-hidden="true"></span>
+        <div class="ht-open"><div class="wrap"><div class="almanac"><button id="sun-switch" aria-label="切换昼夜主题" title="切换昼夜主题"></button><span id="local-time"></span></div><p>山外有词，词外有山。</p><a href={archive[0].external}>最新文章　 /　{archive[0].title} ↗</a></div></div>
+        <div class="hill-tools"><button id="wind" type="button" aria-pressed="false">风声　关</button><button id="focus-hill" type="button" aria-pressed="false">纯享山景</button><button id="motion" type="button">暂停山景</button></div><span class="cue" id="cue" aria-hidden="true"></span>
       </div>
     </div>
 
     <div class="ticker" aria-hidden="true">
       <div class="ticker-track">
-        <span>HillToken <i></i> 山外有词 <i></i> Tokens beyond the hill. <i></i> 在做的事 <i></i> SSOT <i></i> RSS <i></i> Open web <i></i></span>
-        <span>HillToken <i></i> 山外有词 <i></i> Tokens beyond the hill. <i></i> 在做的事 <i></i> SSOT <i></i> RSS <i></i> Open web <i></i></span>
+        <span>HillToken <i></i> 山外有词 <i></i> Tokens beyond the hill. <i></i> 山外词典 <i></i> Hill Labs <i></i> 山间拾词 <i></i> Open web <i></i></span>
+        <span>HillToken <i></i> 山外有词 <i></i> Tokens beyond the hill. <i></i> 山外词典 <i></i> Hill Labs <i></i> 山间拾词 <i></i> Open web <i></i></span>
       </div>
     </div>
 
+    <div class="wrap explore-block"><Daily/>
+    <div class="gateways">
+      <a href="/map/" class="atlas-link"><small>01　 /　 ATLAS</small><h2>点亮知识星图 ↗</h2>
+      <svg viewBox="0 0 320 130" aria-hidden="true"><path d="M12 97 100 22 155 83 214 33 300 76 155 83 76 112 100 22 214 33 244 109 300 76" fill="none" stroke="#aaa" stroke-width=".8"/>
+       {[[12,97],[100,22],[155,83],[214,33],[300,76],[76,112],[244,109]].map(([cx,cy],i)=><circle cx={cx} cy={cy} r={i===2?6:3} fill={i===2?'#ff5724':'white'}/>)}</svg></a>
+      <a href="/labs/#price"><small>02　 /　 HILL LABS</small><h2>降价后，账单会变小吗？ ↗</h2>
+      <svg viewBox="0 0 320 130" aria-hidden="true">{Array.from({length:18},(_,i)=><rect x={i*18} y={120-5*Math.pow(1.19,i)} width="12" height={5*Math.pow(1.19,i)} fill={i>13?'#ff4b18':'#252622'}/>)}<path d="M0 68H320" stroke="#555" stroke-dasharray="4 5"/></svg></a>
+      <a href="/fragments/"><small>03　 /　 FRAGMENTS</small><h2>山间拾词 ↗</h2><p>把工程进度表放在还款计划旁边。两张表上对不齐的那几个月，值得单独画一条红线。</p></a>
+    </div></div>
     <section class="sec wrap" id="featured">
 <div class="sec-head"><div class="sec-head-left"><span class="sec-no">01 / Featured</span><h2>本期精选</h2></div><a href="/notes/">文章库 ↗</a></div>
 <div class="ht-feature">{featured.map((n,i)=><a href={n.external}>

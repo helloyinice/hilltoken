@@ -1,0 +1,8 @@
+---
+import Edition from '../components/Edition.astro'
+import {fragments} from '../lib/explore'
+---
+<Edition title="山间拾词" label="FRAGMENTS" intro="从长文中拾起的几段短想。日期沿用原文发表日。">
+<div class="ideas">{fragments.map(f=><article id={'idea-'+f.id}>
+<small>{f.note.date}　 /　 {f.title}</small><p>{f.text}</p>
+<a href={f.note.external}>读原文 ↗</a>　<a href={'#idea-'+f.id}># {f.id}</a></article>)}</div></Edition>

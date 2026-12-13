@@ -22,7 +22,13 @@
 
   // Pick the crop from the screen shape, independently of the layout breakpoint.
   var portrait = innerHeight > innerWidth;
-  var vi = 0, vidsPaused = false;
+  var vi = Number(document.body.dataset.firstHill || 0), vidsPaused = false;
+  // Switch to the time-specific opening shot without fading up from blank video.
+  vids.forEach((v,i)=>{
+    v.style.transition='none';
+    v.classList.toggle('on', i===vi);
+  });
+  requestAnimationFrame(()=>requestAnimationFrame(()=>vids.forEach(v=>v.style.removeProperty('transition'))));
   var network = navigator.connection;
   var hevc = !!vids[0].canPlayType('video/mp4; codecs="hvc1.1.6.L153.B0"');
   var light = false;
@@ -324,6 +330,7 @@
     }
 
     document.querySelector('.ht-open').inert = p > .12;
+    document.querySelector('.hill-tools').hidden = p > .12;
     document.querySelector('.ht-open').style.opacity=String(1-smooth(.01,.14,p));
     cue.style.setProperty('--cue', String(1 - smooth(0, .1, p)));
     document.body.classList.toggle('pinned', p > .92);
@@ -457,6 +464,6 @@
     });
   });
 
-  activate(0);
+  activate(vi);
   armGestureRetry();
 })();

@@ -1,0 +1,29 @@
+---
+import {words} from '../lib/explore'
+---
+<section class="daily" aria-label="今日一词">
+  <div class="daily-head"><span class="eyebrow"><span class="dot"></span><span id="daily-tag">今日一词</span>　/　DAILY TOKEN</span><a href="/words/">全部 {words.length} 词 ↗</a></div>
+  <div aria-live="polite">
+    {words.map((w,i)=><article hidden={i!==0}>
+      <div><small>№ {w.number}</small><h2><a href={'/words/#'+w.id}>{w.name}</a></h2><em>{w.en}</em></div>
+      <div><p>{w.definition}</p><p class="ask">{w.question}</p><a href={w.note.external}>延伸阅读　↗</a></div>
+    </article>)}
+  </div>
+  <button class="plain" id="another">换一个词　↻</button>
+</section>
+<script>
+ const cards=[...document.querySelectorAll<HTMLElement>('.daily article')]
+ function day(){
+   const d=new Date()
+   return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000)%cards.length
+ }
+ let today=day(),active=today
+ function show(i:number){
+   active=i
+   cards.forEach((c,j)=>c.hidden=j!==i)
+   document.querySelector('#daily-tag')!.textContent=i===today?'今日一词':'偶遇一词'
+ }
+ show(today)
+ document.querySelector('#another')!.addEventListener('click',()=>show((active+1)%cards.length))
+ setInterval(()=>{if(day()!==today)show(today=day())},30000)
+</script>
