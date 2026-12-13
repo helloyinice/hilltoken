@@ -2,14 +2,6 @@
 body.ink-night{--paper:#191c1c;--paper-2:#232727;--white:#262a29;--ink:#f5f0e2;--ink-2:#d1cdc2;--ink-3:#bbb7ae;--rule:#ffffff36;--rule-strong:#e6e0d3;--signal-text:#ff875f;--signal-soft:#563328;color-scheme:dark}
 .ink-night .btn-dark{background:#e8e1d3;color:#151818}
 .ink-night .mast-logo img{border-radius:3px}
-.ink-night .ht-open{background:linear-gradient(#0e16255e,#0e162533,#0e1625c9)}
-body.home[data-period=morning] .vidstack:after,body.home[data-period=evening] .vidstack:after{content:"";position:absolute;inset:0;background:linear-gradient(#ec8f6136,transparent 66%);pointer-events:none}
-body.home[data-period=evening] .vidstack:after{background:linear-gradient(#813d3070,#ff7e323d,transparent)}
-.starlight{display:none}
-body[data-period=night] .starlight{display:block;position:absolute;inset:0;background:linear-gradient(#07142ce8,#1029488c 50%,#0d172647);pointer-events:none}
-.starlight i{position:absolute;width:2px;height:2px;background:white;border-radius:50%;box-shadow:0 0 5px white}
-.starlight i:nth-child(4n){animation:glimmer 4s infinite alternate}
-@keyframes glimmer{to{opacity:.13}}
 .almanac{display:flex;gap:10px;align-items:center;font:13px var(--mono);margin-bottom:12px;text-shadow:0 1px 4px #0008}
 #sun-switch{padding:0;border:8px solid transparent;background:var(--signal);background-clip:content-box;width:32px;height:32px;cursor:pointer;margin-left:-8px;pointer-events:auto}
 .ink-night #sun-switch{border-radius:50%;background-color:#fff6ce}
@@ -17,7 +9,7 @@ body[data-period=night] .starlight{display:block;position:absolute;inset:0;backg
 .hill-tools{display:flex;gap:6px;position:absolute;z-index:12;right:var(--gutter);top:calc(100dvh - 70px - env(safe-area-inset-bottom))}
 .hill-tools button,.hill-tools #motion{position:static;cursor:pointer;font:13px/1.4 var(--sans);color:white;background:#10191e73;border:1px solid #ffffff6b;border-radius:24px;padding:9px 16px;backdrop-filter:blur(10px)}
 .hill-tools button:hover,.hill-tools #motion:hover{background:#161919e0}
-.flat .hill-tools,.only-hills :is(.mast,.ht-open,.hero-copy,.cue,.ticker,.starlight),.only-hills .vidstack:after{visibility:hidden}
+.flat .hill-tools,.only-hills :is(.mast,.ht-open,.hero-copy,.cue,.ticker){visibility:hidden}
 body.only-hills,html:has(.only-hills){overflow:hidden}
 .only-hills .hill-tools{opacity:.18;transition:opacity .3s}
 .only-hills .hill-tools:hover,.only-hills .hill-tools:focus-within{opacity:1}
@@ -110,7 +102,7 @@ body .mast-menu-foot .btn{flex:1;white-space:nowrap}
  .stops button{font-size:14px}
  .summit a{width:100%}
 }
-@media(prefers-reduced-motion:reduce){.starlight i,.sky line.lit{animation:none}.stops:after,.gateways>a{transition:none}}
+@media(prefers-reduced-motion:reduce){.sky line.lit{animation:none}.stops:after,.gateways>a{transition:none}}
 .hill-tools[hidden]{display:none}
 #theme-foot{font-size:14px}
 body.home.ink-night .mast{--mast-ink:#f5f0e2!important;--mast-ink2:#f5f0e2!important;--mast-ink3:#d1cdc2!important}

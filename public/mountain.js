@@ -27,11 +27,7 @@
  $('#theme-foot').onclick=toggleTheme
  if(!body.classList.contains('home'))return
  function clock(){
-  const date=new Date(),h=date.getHours()
-  const part=h<5||h>=19?3:h<8?0:h<16?1:2
-  body.dataset.period=['morning','day','evening','night'][part]
-  body.dataset.firstHill=[0,2,1,3][part]
-  $('#local-time').textContent=date.toTimeString().slice(0,5)+'　·　当地时间　/　'+['清晨','白昼','日暮','入夜'][part]
+  $('#local-time').textContent=new Date().toTimeString().slice(0,5)+'　·　当地时间'
  }
  clock()
  setInterval(clock,15000)

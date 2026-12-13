@@ -36,7 +36,6 @@ const heroAfter = site.heroTitleAfter.split('\n');
             {['hill-1-fuji-cloud','hill-2-bromo','hill-3-alps','hill-4-fuji-lake'].map((name,i)=>(
               <video class:list={['vid', {on:i===0}]} muted playsinline preload="none" data-hill={name}></video>
             ))}
-            <div class="starlight" aria-hidden="true">{Array.from({length:76},(_,i)=><i style={'left:'+(i*71%101)+'%;top:'+(i*i*43%97)+'%;opacity:'+(0.35+i%6/10)}/>)}</div>
           </div>
           <svg class="sym" viewBox="0 0 1024 1024" aria-hidden="true">
             <polyline class="ridge" id="ridge" points="116,672 356,326 538,566 704,392 908,672" />

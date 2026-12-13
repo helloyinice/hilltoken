@@ -22,13 +22,7 @@
 
   // Pick the crop from the screen shape, independently of the layout breakpoint.
   var portrait = innerHeight > innerWidth;
-  var vi = Number(document.body.dataset.firstHill || 0), vidsPaused = false;
-  // Switch to the time-specific opening shot without fading up from blank video.
-  vids.forEach((v,i)=>{
-    v.style.transition='none';
-    v.classList.toggle('on', i===vi);
-  });
-  requestAnimationFrame(()=>requestAnimationFrame(()=>vids.forEach(v=>v.style.removeProperty('transition'))));
+  var vi = 0, vidsPaused = false;
   var network = navigator.connection;
   var hevc = !!vids[0].canPlayType('video/mp4; codecs="hvc1.1.6.L153.B0"');
   var light = false;
