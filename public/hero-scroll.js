@@ -32,14 +32,16 @@
   }
   function prepare(v, loadVideo) {
     var lite = lowBandwidth();
-    var dir = '/media/hills/' + (lite ? (portrait ? 'v/' : '') :
-      (portrait ? 'hd1/v/' : 'hd1/wide/'));
-    var base = dir + v.dataset.hill;
+    var natural = /^hill-(1|3|4)-/.test(v.dataset.hill);
+    var crop = portrait ? 'v/' : 'wide/';
+    var dir = natural ? 'natural1/' + crop :
+      (lite ? (portrait ? 'v/' : '') : 'hd1/' + crop);
+    var base = '/media/hills/' + dir + v.dataset.hill + (natural && lite ? '.lite' : '');
     var poster = base + '.jpg';
     if (v.getAttribute('poster') !== poster) v.poster = poster;
     if (!loadVideo || stopped) return;
     var src = base + (!lite && hevc ? '.hevc' : '') + '.mp4' +
-      (lite && portrait ? '?v=20261126b' : '');
+      (!natural && lite && portrait ? '?v=20261126b' : '');
     if (v.getAttribute('src') === src) return;
     v.muted = true;
     v.playsInline = true;
@@ -50,7 +52,8 @@
     prepare(vids[vi], !stopped);
   }
   function fallback(v, slow) {
-    if (!v.getAttribute('src')?.includes('/hd1/')) return;
+    var src = v.getAttribute('src') || '';
+    if (!src.includes('/hd1/') && !(src.includes('/natural1/') && !src.endsWith('.lite.mp4'))) return;
     if (!slow && v.src.endsWith('.hevc.mp4')) hevc = false;
     else light = true;
     prepare(v, true);
