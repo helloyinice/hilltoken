@@ -86,7 +86,7 @@
   @keyframes slide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
   @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.ticker-track{animation:none}.mast-logo,.mast-nav-link,.mast-nav-link::before,.mast-nav-link::after,.mast-subscribe .sub-arrow{transition:none!important}}
 
-  .sec{padding:clamp(52px,7vw,88px) 0 0}
+  .sec{padding-top:clamp(52px,7vw,88px)}
   .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:20px;border-top:2px solid var(--rule-strong);padding-top:16px;margin-bottom:34px}
   .sec-head-left{display:flex;align-items:baseline;gap:18px;flex-wrap:wrap}
   .sec-no{font-family:var(--mono);font-size:11.5px;letter-spacing:.14em;color:var(--signal-text);text-transform:uppercase}
