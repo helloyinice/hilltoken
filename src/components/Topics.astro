@@ -1,0 +1,5 @@
+---
+import {topics} from '../lib/library'
+---
+<div class="ht-topics">{topics.map((t,i)=><a href={'/topics/'+t.id+'/'}>
+<small>0{i+1}　/　{t.ids.length} 篇</small><h3>{t.name} ↗</h3><p>{t.intro}</p></a>)}</div>

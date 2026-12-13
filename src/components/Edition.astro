@@ -1,0 +1,8 @@
+---
+import Header from './Header.astro'
+import Footer from '../layouts/Footer.astro'
+import Base from '../layouts/BaseLayout.astro'
+const {title,intro,label}=Astro.props
+---
+<Base title={title+' · HillToken｜山外有词'} description={intro}>
+<Header/><main class="wrap ht-page" id="top"><small>HILLTOKEN　/　{label}</small><h1>{title}</h1><p>{intro}</p><slot/></main><Footer/></Base>

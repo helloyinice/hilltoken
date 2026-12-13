@@ -196,7 +196,7 @@ const articleLd = article
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
   <meta name="generator" content="Astro" />
   <link rel="stylesheet" href="/site.css?v=20261125a" />
-  {isHome && <link rel="stylesheet" href="/hero-scroll.css?v=20261126d" />}
+  {isHome && <link rel="stylesheet" href="/hero-scroll.css?v=20261213" />}
   <link rel="canonical" href={canonical} />
   <link rel="describedby" href="/llms.txt" />
   <link rel="alternate" type="application/rss+xml" title="HillToken｜山外有词的更新" href="/rss.xml" />
@@ -222,10 +222,10 @@ const articleLd = article
 
   <script type="application/ld+json" set:html={JSON.stringify(personLd)} />
   {articleLd && <script type="application/ld+json" set:html={JSON.stringify(articleLd)} />}
-</head>
+<link rel="stylesheet" href="/edition.css" /></head>
 <body class={isHome ? 'home' : ''}>
   <slot />
   <script is:inline src="/mast-menu.js?v=20261125a"></script>
-  {isHome && <script is:inline src="/hero-scroll.js?v=20261126e"></script>}
+  {isHome && <script is:inline src="/hero-scroll.js?v=20261213"></script>}
 </body>
 </html>

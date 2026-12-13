@@ -22,6 +22,7 @@
 
   // 竖屏用竖版素材（9:16），横屏用横版；只在跨断点时重载
   function syncSources() {
+    if(stopped)return;
     var dir = narrowMode ? '/media/hills/v/' : '/media/hills/';
     // 竖版素材已重新封装（SAR 归 1:1、去掉 tmcd 轨），文件名没变，
     // 必须换 URL 才能绕开浏览器/CDN 的 immutable 长缓存。
@@ -50,8 +51,20 @@
       }
     });
   }
-  syncSources();
-
+  var motion = document.querySelector('#motion');
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){
+    document.body.classList.add('flat','still');
+    return;
+  }
+  var stopped = matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData || /2g/.test(navigator.connection?.effectiveType||'');
+  function setMotion(){
+    motion.textContent=stopped?'播放山景':'暂停山景';
+    document.body.classList.toggle('still',!!stopped);
+    if(stopped) vids.forEach(v=>v.pause());
+    else syncSources();
+  }
+  setMotion();
+  motion.onclick=function(){stopped=!stopped; setMotion(); if(!stopped)playVid(vids[vi]);};
   var vi = 0, vidsPaused = false;
   var wantPlay = null, retryTimers = [], lastCt = -1, stalled = 0;
 
@@ -74,7 +87,7 @@
   function advance() {
     var now = Date.now();
     if (now - lastSwitch < SWITCH_GAP) return;
-    if (vidsPaused || document.body.classList.contains('flat')) return;
+    if (stopped || vidsPaused || document.body.classList.contains('flat')) return;
     activate((vi + 1) % vids.length);
   }
 
@@ -87,8 +100,9 @@
   // NotAllowedError（自动播放策略）、AbortError（syncSources 的 load() 打断），
   // 或干脆卡在解码；静默吞掉就会永远停在 poster 那一帧。
   function tryPlay(v) {
+    if(stopped)return;
     if (!v || v !== wantPlay) return;
-    if (vidsPaused || document.body.classList.contains('flat') || !v.paused) return;
+    if (stopped || vidsPaused || document.body.classList.contains('flat') || !v.paused) return;
     v.muted = true;
     v.playsInline = true;
     try { var p = v.play(); if (p && p.catch) p.catch(function () {}); } catch (err) {}
@@ -130,7 +144,7 @@
 
   // 主保险：直接读 currentTime 推进轮播，不依赖 timeupdate / ended 是否派发
   setInterval(function () {
-    if (document.hidden || vidsPaused || document.body.classList.contains('flat')) return;
+    if (stopped || document.hidden || vidsPaused || document.body.classList.contains('flat')) return;
     var v = vids[vi];
     if (!v) return;
     if (nearEnd(v) || Date.now() - segStart > SEG_MAX_MS) advance();
@@ -140,7 +154,7 @@
   // 先轻推播放位置，仍不动就重载当前段，避免整屏永远停在一张静帧。
   // 注意 ended / paused 不能在这里直接 return——那正是「播完停住」的成因。
   setInterval(function () {
-    if (document.hidden || vidsPaused || document.body.classList.contains('flat')) return;
+    if (stopped || document.hidden || vidsPaused || document.body.classList.contains('flat')) return;
     var v = vids[vi];
     if (!v) return;
     if (nearEnd(v) || Date.now() - segStart > SEG_MAX_MS) { advance(); return; }
@@ -285,6 +299,8 @@
       sun.style.opacity = smooth(.84, .92, p);
     }
 
+    document.querySelector('.ht-open').inert = p > .12;
+    document.querySelector('.ht-open').style.opacity=String(1-smooth(.01,.14,p));
     cue.style.setProperty('--cue', String(1 - smooth(0, .1, p)));
     document.body.classList.toggle('pinned', p > .92);
 

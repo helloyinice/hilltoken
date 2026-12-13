@@ -1,0 +1,9 @@
+---
+import Edition from '../../components/Edition.astro'
+import Library from '../../components/Library.astro'
+import Topics from '../../components/Topics.astro'
+import {topics,notes} from '../../lib/library'
+export function getStaticPaths(){return topics.map(topic=>({params:{id:topic.id},props:{topic}}))}
+const {topic}=Astro.props
+---
+<Edition title={topic.name} label={'更新于 '+notes.find(n=>topic.ids.includes(n.order)).date} intro={topic.intro}><Library topic={topic}/><h2>探索专题</h2><Topics/></Edition>

@@ -1,0 +1,15 @@
+---
+import {topics,notes} from '../lib/library'
+const {topic}=Astro.props
+const list=topic?topic.ids.map(id=>notes.find(n=>n.order===id)):notes
+---
+{!topic && <div class="ht-tools">
+<input id="search" type="search" placeholder="搜索标题和全文…" aria-label="全文搜索"/>
+<select aria-label="专题" id="filter"><option value="">所有专题</option>{topics.map(t=><option value={t.id}>{t.name}</option>)}</select>
+<select aria-label="年份" id="year"><option value="">所有年份</option>{[...new Set(notes.map(n=>n.date.slice(0,4)))].map(y=><option>{y}</option>)}</select>
+<button id="sort">最新在前 ↓</button><button id="view">卡片视图</button><output aria-live="polite">{list.length} 篇</output></div>}
+<div class="ht-list">{list.map((n,i)=><a href={n.external} data-id={n.id} data-tags={n.tags.map(t=>t.id).join(' ')} data-date={n.date}>
+<img src={'/cards/'+n.id+'.png'} alt="" loading="lazy"/>
+<div><small>{topic?'阅读顺序 '+(i+1):'#'+n.order}　/　{n.date}　·　{n.tags.map(t=>t.name).join(' · ')}</small>
+<h2>{n.title}</h2><p>{n.description}</p></div></a>)}</div>
+{!topic && <script is:inline src="/library.js"></script>}

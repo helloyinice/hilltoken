@@ -1,0 +1,9 @@
+---
+import Edition from '../components/Edition.astro'
+import site from '../data/site.json'
+---
+<Edition title="关于山外有词" label="ABOUT" intro="HillToken · Tokens beyond the hill.">
+<div class="ht-bio"><p>我长期关注人工智能、产业变迁与资本市场。读一份财报时，我常常想知道，报表里的增长落到了哪一层，又是谁承担了风险。</p>
+<p>这个网站保存研究过程中的发现，也记录建站、画地图和试用新工具的经历。</p>
+<h2>名字的来历</h2>{site.aboutParagraphs.map(p=><p>{p.value}</p>)}
+<a class="btn btn-dark" href="/topics/">探索研究专题 →</a></div></Edition>

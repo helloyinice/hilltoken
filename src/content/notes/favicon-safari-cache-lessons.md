@@ -2,7 +2,7 @@
 title: "Safari 网站图标异常排查手册"
 description: "标签页图标「某页有、某页没有」的通用排查手册：一张决策树定位根因、三步解法、一份机器可读摘要。适用于 Safari 27 favicon 缓存锁死。"
 publishedTime: "2026-11-23T15:10:00+08:00"
-order: "005"
+order: "005a"
 external: "/notes/favicon-safari-cache-lessons/"
 ---
 

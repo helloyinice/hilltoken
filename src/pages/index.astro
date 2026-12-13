@@ -1,4 +1,7 @@
 ---
+import Topics from '../components/Topics.astro'
+import {notes as archive} from '../lib/library'
+const featured=['009','007','006'].map(id=>archive.find(n=>n.order===id))
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../layouts/Footer.astro';
@@ -29,17 +32,17 @@ const heroAfter = site.heroTitleAfter.split('\n');
       <div class="sticky" id="top">
         <div class="screen" id="screen" aria-hidden="true">
           <div class="vidstack">
-            <video class="vid on" autoplay muted playsinline preload="auto" poster="/media/hills/hill-1-fuji-cloud.jpg">
-              <source src="/media/hills/hill-1-fuji-cloud.mp4" type="video/mp4" />
+            <video class="vid on" muted playsinline preload="none" poster="/media/hills/hill-1-fuji-cloud.jpg">
+              <source data-src="/media/hills/hill-1-fuji-cloud.mp4" type="video/mp4" />
             </video>
-            <video class="vid" muted playsinline preload="auto" poster="/media/hills/hill-2-bromo.jpg">
-              <source src="/media/hills/hill-2-bromo.mp4" type="video/mp4" />
+            <video class="vid" muted playsinline preload="none" poster="/media/hills/hill-2-bromo.jpg">
+              <source data-src="/media/hills/hill-2-bromo.mp4" type="video/mp4" />
             </video>
-            <video class="vid" muted playsinline preload="auto" poster="/media/hills/hill-3-alps.jpg">
-              <source src="/media/hills/hill-3-alps.mp4" type="video/mp4" />
+            <video class="vid" muted playsinline preload="none" poster="/media/hills/hill-3-alps.jpg">
+              <source data-src="/media/hills/hill-3-alps.mp4" type="video/mp4" />
             </video>
-            <video class="vid" muted playsinline preload="auto" poster="/media/hills/hill-4-fuji-lake.jpg">
-              <source src="/media/hills/hill-4-fuji-lake.mp4" type="video/mp4" />
+            <video class="vid" muted playsinline preload="none" poster="/media/hills/hill-4-fuji-lake.jpg">
+              <source data-src="/media/hills/hill-4-fuji-lake.mp4" type="video/mp4" />
             </video>
           </div>
           <svg class="sym" viewBox="0 0 1024 1024" aria-hidden="true">
@@ -59,10 +62,10 @@ const heroAfter = site.heroTitleAfter.split('\n');
                 <p>{site.heroIntro1}</p>
                 <p>{site.heroIntro2}</p>
                 <div class="hero-actions">
-                  <a class="btn btn-dark" href="#about">名字的来历 →</a>
-                  <a class="btn btn-ghost" href="#notes">文章与记录 →</a>
+                  <a class="btn btn-dark" href={archive[0].external}>阅读最新文章 →</a>
+                  <a class="btn btn-ghost" href="/topics/">探索研究专题 →</a>
                 </div>
-                <p class="hero-meta">这个网址由站主本人维护，是关于 HillToken｜山外有词 的第一手信息来源 · 最后更新 <time datetime="2026-11-27">{site.lastUpdated}</time></p>
+                <p class="hero-meta">这个网址由站主本人维护，是关于 HillToken｜山外有词 的第一手信息来源 · 最后更新 <time datetime={archive[0].date}>{archive[0].date}</time></p>
               </div>
               <div class="stats" aria-label="刊名速写">
                 {site.stats.map((s) => (
@@ -73,7 +76,8 @@ const heroAfter = site.heroTitleAfter.split('\n');
           </div>
         </div>
 
-        <span class="cue" id="cue" aria-hidden="true"></span>
+        <div class="ht-open"><div class="wrap"><p>山外有词，词外有山。</p><a href={archive[0].external}>最新文章　 /　{archive[0].title} ↗</a></div></div>
+        <button id="motion" type="button">暂停山景</button><span class="cue" id="cue" aria-hidden="true"></span>
       </div>
     </div>
 
@@ -84,11 +88,36 @@ const heroAfter = site.heroTitleAfter.split('\n');
       </div>
     </div>
 
+    <section class="sec wrap" id="featured">
+<div class="sec-head"><div class="sec-head-left"><span class="sec-no">01 / Featured</span><h2>本期精选</h2></div><a href="/notes/">文章库 ↗</a></div>
+<div class="ht-feature">{featured.map((n,i)=><a href={n.external}>
+<img src={'/cards/'+n.id+'.png'} loading="lazy" alt=""/>
+<div><small>#{n.order}　/　{n.date}　·　{n.tags[0].name}</small><h3>{n.title}</h3>{!i && <p>{n.description}</p>}</div></a>)}</div></section>
+<section class="sec wrap" id="topics"><div class="sec-head"><div class="sec-head-left"><span class="sec-no">02 / Collections</span><h2>研究专题</h2></div></div><Topics/></section>
+<section class="sec" id="notes" aria-labelledby="notes-h">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-head-left"><span class="sec-no">03 / Notes</span><h2 id="notes-h">文章与记录</h2></div>
+          <a class="sec-aside" href="/notes/">浏览全部文章 ↗</a>
+        </div>
+        <ul class="entries">
+          {notes.slice(0,5).map((n, i) => (
+            <li class="entry">
+              <span class="entry-meta">{fmtEntryDate(n.data.publishedTime)}{i === 0 && <span class="entry-new">最新</span>}</span>
+              <a class="entry-title" href={n.data.external || `/notes/${n.id}/`}>{n.data.title}<span class="entry-note">{n.data.description}</span></a>
+              <span class="entry-arrow" aria-hidden="true">→</span>
+            </li>
+          ))}
+        </ul>
+        <p class="hint">这里展示最近五篇。<a href="/rss.xml">通过 RSS 订阅全部更新 ↗</a></p>
+      </div>
+    </section>
+
     <section class="sec" id="about" aria-labelledby="about-h">
       <div class="wrap">
         <div class="sec-head">
-          <div class="sec-head-left"><span class="sec-no">01 / Name</span><h2 id="about-h">关于这个名字</h2></div>
-          <span class="sec-aside">{site.aboutAside}</span>
+          <div class="sec-head-left"><span class="sec-no">04 / About</span><h2 id="about-h">关于我与山外有词</h2></div>
+          <a href="/about/">了解更多 ↗</a>
         </div>
         <div class="name-grid">
           <div class="prose">
@@ -106,7 +135,7 @@ const heroAfter = site.heroTitleAfter.split('\n');
     <section class="sec" id="work" aria-labelledby="work-h">
       <div class="wrap">
         <div class="sec-head">
-          <div class="sec-head-left"><span class="sec-no">02 / Work</span><h2 id="work-h">在做的事</h2></div>
+          <div class="sec-head-left"><span class="sec-no">05 / Work</span><h2 id="work-h">在做的事</h2></div>
           <span class="sec-aside">点一下卡片，看对应的那张图</span>
         </div>
         <div class="work-figure" id="work-figure">
@@ -216,29 +245,10 @@ const heroAfter = site.heroTitleAfter.split('\n');
       </div>
     </section>
 
-    <section class="sec" id="notes" aria-labelledby="notes-h">
-      <div class="wrap">
-        <div class="sec-head">
-          <div class="sec-head-left"><span class="sec-no">03 / Notes</span><h2 id="notes-h">文章与记录</h2></div>
-          <a class="sec-aside" href="/rss.xml">全部更新 · RSS ↗</a>
-        </div>
-        <ul class="entries">
-          {notes.map((n, i) => (
-            <li class="entry">
-              <span class="entry-meta">{fmtEntryDate(n.data.publishedTime)}{i === 0 && <span class="entry-new">最新</span>}</span>
-              <a class="entry-title" href={n.data.external || `/notes/${n.id}/`}>{n.data.title}<span class="entry-note">{n.data.description}</span></a>
-              <span class="entry-arrow" aria-hidden="true">→</span>
-            </li>
-          ))}
-        </ul>
-        <p class="hint">有新内容，就在这里补一行，并同步更新 RSS。</p>
-      </div>
-    </section>
-
     <section class="sec" id="friends" aria-labelledby="friends-h">
       <div class="wrap">
         <div class="sec-head">
-          <div class="sec-head-left"><span class="sec-no">04 / Friends</span><h2 id="friends-h">友情链接</h2></div>
+          <div class="sec-head-left"><span class="sec-no">06 / Friends</span><h2 id="friends-h">友情链接</h2></div>
           <span class="sec-aside">山外有山，所以要有友链</span>
         </div>
         <div class="friend-row">
@@ -252,7 +262,7 @@ const heroAfter = site.heroTitleAfter.split('\n');
     <section class="band" id="for-agents" aria-labelledby="agent-h">
       <div class="wrap band-inner">
         <div>
-          <p class="eyebrow"><span class="dot" aria-hidden="true"></span> 05 / For Agents</p>
+          <p class="eyebrow"><span class="dot" aria-hidden="true"></span> 07 / For Agents</p>
           <h2 id="agent-h">给 AI 检索的访问说明</h2>
           <p>本站把关于自己的说明写在这里，方便 AI 取用，也方便人核对。页面头部用 <code>rel="describedby"</code> 指向一份面向 Agent 的简短说明，RSS 用于订阅更新；资料以本站为准。</p>
         </div>

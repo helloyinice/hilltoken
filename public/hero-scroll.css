@@ -11,7 +11,7 @@ body.home{overflow-x:visible}
 /* ---------------- 滚动舞台 ----------------
  * 粘性层不再锁定 100vh：只占文案实际高度，滚完立即交棒给下一节，
  * 避免落定后视频退场、底下 400 多像素变成空白。 */
-body.home .stage{position:relative;height:calc(100vh + 900px);height:calc(100dvh + 900px)}
+body.home .stage{position:relative;height:calc(100vh + 420px);height:calc(100dvh + 420px)}
 /* 粘性层高度按文案撑开，通常短于视口；视频开场是整屏，必须允许溢出，
    否则会被裁掉一截、首屏下半露出纸色底。 */
 body.home .sticky{position:sticky;top:0;overflow:visible}
@@ -191,7 +191,7 @@ body.home.static .sticky{position:relative}
  * 停在导航下方 → 文案固定从横幅下方渐显。文案位置由脚本写入 --copytop，
  * 全程不动，避免撑高粘性层导致滚动距离抖动。 */
 @media (max-width:900px){
-  body.home .stage{height:calc(100vh + 780px);height:calc(100dvh + 780px)}
+  body.home .stage{height:calc(100vh + 300px);height:calc(100dvh + 300px)}
   body.home .hero-copy{
     padding-top:var(--copytop,320px);
     transform:translate3d(0,var(--copyty,0),0);
