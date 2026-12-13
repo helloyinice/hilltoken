@@ -40,7 +40,10 @@
     var poster = base + '.jpg';
     if (v.getAttribute('poster') !== poster) v.poster = poster;
     if (!loadVideo || stopped) return;
-    var src = base + (!lite && hevc ? '.hevc' : '') + '.mp4' +
+    // Reuse existing posters, AVC and data-saving renditions.
+    var src = !lite && hevc
+      ? '/media/hills/web1/' + crop + v.dataset.hill + '.hevc.mp4'
+      : base + '.mp4' +
       (!natural && lite && portrait ? '?v=20261126b' : '');
     if (v.getAttribute('src') === src) return;
     v.muted = true;
@@ -53,7 +56,7 @@
   }
   function fallback(v, slow) {
     var src = v.getAttribute('src') || '';
-    if (!src.includes('/hd1/') && !(src.includes('/natural1/') && !src.endsWith('.lite.mp4'))) return;
+    if (!src.includes('/web1/') && !src.includes('/hd1/') && !(src.includes('/natural1/') && !src.endsWith('.lite.mp4'))) return;
     if (!slow && v.src.endsWith('.hevc.mp4')) hevc = false;
     else light = true;
     prepare(v, true);
