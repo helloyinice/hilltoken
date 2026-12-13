@@ -20,37 +20,61 @@
   var BP = 900;                       // 与 CSS 断点一致
   var narrowMode = innerWidth < BP;
 
-  // 竖屏用竖版素材（9:16），横屏用横版；只在跨断点时重载
-  function syncSources() {
-    if(stopped)return;
-    var dir = narrowMode ? '/media/hills/v/' : '/media/hills/';
-    // 竖版素材已重新封装（SAR 归 1:1、去掉 tmcd 轨），文件名没变，
-    // 必须换 URL 才能绕开浏览器/CDN 的 immutable 长缓存。
-    var ver = narrowMode ? '?v=20261126b' : '';
-    vids.forEach(function (v) {
-      // Chrome 在 JS 重写 <source> 并 load() 后可能丢掉 muted 状态；
-      // 一旦 unmuted，自动播放会被策略拦下，画面就永远停在封面。
-      v.muted = true;
-      v.playsInline = true;
-      var s = v.querySelector('source');
-      if (s) {
-        var base = s.getAttribute('data-src');
-        if (!base) { base = s.getAttribute('src'); s.setAttribute('data-src', base); }
-        if (!base) return;
-        var url = base.split('/media/hills/')[1];
-        if (!url) return;
-        url = dir + url + ver;
-        if (s.getAttribute('src') !== url) { s.setAttribute('src', url); v.load(); }
-      }
-      var po = v.getAttribute('data-poster');
-      if (po === null) { po = v.getAttribute('poster') || ''; v.setAttribute('data-poster', po); }
-      var pn = po.split('/media/hills/')[1];
-      if (pn) {
-        var purl = dir + pn;
-        if (v.getAttribute('poster') !== purl) v.setAttribute('poster', purl);
-      }
-    });
+  // Pick the crop from the screen shape, independently of the layout breakpoint.
+  var portrait = innerHeight > innerWidth;
+  var vi = 0, vidsPaused = false;
+  var network = navigator.connection;
+  var hevc = !!vids[0].canPlayType('video/mp4; codecs="hvc1.1.6.L153.B0"');
+  var light = false;
+  function lowBandwidth() {
+    return light || network?.saveData || /2g|3g/.test(network?.effectiveType || '') ||
+      (network?.downlink > 0 && network.downlink < (portrait ? 5 : 8));
   }
+  function prepare(v, loadVideo) {
+    var lite = lowBandwidth();
+    var dir = '/media/hills/' + (lite ? (portrait ? 'v/' : '') :
+      (portrait ? 'hd1/v/' : 'hd1/wide/'));
+    var base = dir + v.dataset.hill;
+    var poster = base + '.jpg';
+    if (v.getAttribute('poster') !== poster) v.poster = poster;
+    if (!loadVideo || stopped) return;
+    var src = base + (!lite && hevc ? '.hevc' : '') + '.mp4' +
+      (lite && portrait ? '?v=20261126b' : '');
+    if (v.getAttribute('src') === src) return;
+    v.muted = true;
+    v.playsInline = true;
+    v.preload = 'auto';
+    v.src = src;
+  }
+  function syncSources() {
+    prepare(vids[vi], !stopped);
+  }
+  function fallback(v, slow) {
+    if (!v.getAttribute('src')?.includes('/hd1/')) return;
+    if (!slow && v.src.endsWith('.hevc.mp4')) hevc = false;
+    else light = true;
+    prepare(v, true);
+    if (v === vids[vi] && !stopped && !vidsPaused) {
+      segStart = Date.now();
+      playVid(v);
+    }
+  }
+  vids.forEach(function(v) {
+    v.addEventListener('error', function() { fallback(v, false); });
+    v.addEventListener('waiting', function() {
+      var src = v.src;
+      setTimeout(function() {
+        if (v === vids[vi] && !stopped && !vidsPaused && !document.hidden &&
+            v.src === src && v.readyState < 3) fallback(v, true);
+      }, 3500);
+    });
+    v.addEventListener('timeupdate', function() {
+      if (v !== vids[vi] || stopped || vidsPaused || document.hidden || v.currentTime < 0.9) return;
+      var next = vids[(vi + 1) % vids.length];
+      prepare(next, !lowBandwidth());
+    });
+  });
+
   var motion = document.querySelector('#motion');
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){
     document.body.classList.add('flat','still');
@@ -60,12 +84,11 @@
   function setMotion(){
     motion.textContent=stopped?'播放山景':'暂停山景';
     document.body.classList.toggle('still',!!stopped);
-    if(stopped) vids.forEach(v=>v.pause());
+    if(stopped) { vids.forEach(v=>v.pause()); prepare(vids[vi], false); }
     else syncSources();
   }
   setMotion();
   motion.onclick=function(){stopped=!stopped; setMotion(); if(!stopped)playVid(vids[vi]);};
-  var vi = 0, vidsPaused = false;
   var wantPlay = null, retryTimers = [], lastCt = -1, stalled = 0;
 
   // 轮播不能只依赖 timeupdate：Android Chrome 在省电 / 硬解状态下会节流甚至
@@ -111,6 +134,7 @@
   // 统一播放入口：立即一次 + 资源就绪事件（全局只绑一次）+ 多次定时重试。
   // 不再只依赖 loadeddata/canplay 这两个「可能已经错过」的未来事件。
   function playVid(v) {
+    if (!stopped && !v.getAttribute('src')) prepare(v,true);
     wantPlay = v;
     clearRetries();
     tryPlay(v);
@@ -360,7 +384,8 @@
   window.addEventListener('scroll', kick, { passive: true });
   window.addEventListener('resize', function () {
     var n = innerWidth < BP;
-    if (n !== narrowMode) {
+    if (n !== narrowMode || portrait !== (innerHeight > innerWidth)) {
+      portrait = innerHeight > innerWidth;
       narrowMode = n;
       syncSources();            // 改 <source> 后 load()，不再用固定 60ms 赌加载完成
       lastCt = -1; stalled = 0; segStart = Date.now();
@@ -399,6 +424,7 @@
   // 四段山川：一段播完交叉淡入下一段，无限循环
   function activate(i) {
     vi = i;
+    syncSources();
     lastSwitch = Date.now();
     segStart = Date.now();
     clearRetries();

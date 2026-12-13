@@ -32,18 +32,9 @@ const heroAfter = site.heroTitleAfter.split('\n');
       <div class="sticky" id="top">
         <div class="screen" id="screen" aria-hidden="true">
           <div class="vidstack">
-            <video class="vid on" muted playsinline preload="none" poster="/media/hills/hill-1-fuji-cloud.jpg">
-              <source data-src="/media/hills/hill-1-fuji-cloud.mp4" type="video/mp4" />
-            </video>
-            <video class="vid" muted playsinline preload="none" poster="/media/hills/hill-2-bromo.jpg">
-              <source data-src="/media/hills/hill-2-bromo.mp4" type="video/mp4" />
-            </video>
-            <video class="vid" muted playsinline preload="none" poster="/media/hills/hill-3-alps.jpg">
-              <source data-src="/media/hills/hill-3-alps.mp4" type="video/mp4" />
-            </video>
-            <video class="vid" muted playsinline preload="none" poster="/media/hills/hill-4-fuji-lake.jpg">
-              <source data-src="/media/hills/hill-4-fuji-lake.mp4" type="video/mp4" />
-            </video>
+            {['hill-1-fuji-cloud','hill-2-bromo','hill-3-alps','hill-4-fuji-lake'].map((name,i)=>(
+              <video class:list={['vid', {on:i===0}]} muted playsinline preload="none" data-hill={name}></video>
+            ))}
           </div>
           <svg class="sym" viewBox="0 0 1024 1024" aria-hidden="true">
             <polyline class="ridge" id="ridge" points="116,672 356,326 538,566 704,392 908,672" />
