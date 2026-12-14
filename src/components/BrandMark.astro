@@ -1,0 +1,207 @@
+---
+import Sketchbook from './Sketchbook.astro'
+import {readFileSync} from 'node:fs'
+import {logo} from '../data/brand.js'
+const paths=readFileSync('public'+logo,'utf8').match(/<g transform=.*?<\/g>/g)!.join('').replaceAll('fill="#141414"','')
+---
+<div class="markLab" data-paths={paths}>
+<div class="frame"><div class="board study">
+<img id="mark" data-master={logo} data-label="方形米纸底字标" data-kind="ridge" src="/brand-kit/ridge.svg" alt="山形构造研究" draggable="false"/>
+<img class="proof" src="/assets/brand-kit/symbol/hilltoken-symbol.svg" alt="" draggable="false" hidden/>
+</div></div>
+<div class="settings"><slot/>
+<div class="kind"><button aria-pressed="true">山形</button><button aria-pressed="false">字标</button>
+<a class="open-study" href="/brand-kit/ridge.svg" target="_blank" rel="noopener">查看大图 ↗</a></div>
+<div class="modes">
+<button aria-pressed="true">手稿</button>
+<input class="pass" type="range" min="0" max="100" value="0" aria-label="从手稿到原稿"/>
+<button aria-pressed="false">原稿</button>
+</div>
+<div class="tuning"><Sketchbook/></div>
+<div class="reading"><small>01　/　构图</small><p></p></div>
+<div class="options" hidden><slot name="variants"/></div>
+<div class="mountFiles" hidden><a href="/assets/brand-kit/symbol/hilltoken-symbol.svg" download>下载 SVG ↓</a><a href="/assets/brand-kit/symbol/hilltoken-symbol-1024.png" download>下载 PNG ↓</a><a href="#kit-symbol">其他版本 ↓</a></div>
+<div class="extra"><p class="hint"></p><button class="pick">拾一枚词 ↗</button></div>
+<slot name="actions"/>
+<div class="picked" hidden>
+<div aria-live="polite"><small></small><h3></h3><p></p></div>
+<div class="links"><a class="dictionary">看词条 ↗</a><button class="again">再拾一词</button><button class="send">生成分享卡 ↓</button><button aria-label="收起词条" class="close">×</button></div>
+</div>
+</div></div>
+<script>
+import {ridgeStudy} from '../lib/ridgeStudy'
+import {wordStudy} from '../lib/wordStudy'
+const lab=document.querySelector<HTMLElement>('.markLab')!
+const board=lab.querySelector<HTMLElement>('.board')!
+const square=lab.querySelector<HTMLButtonElement>('.pick')!
+const hint=lab.querySelector<HTMLElement>('.hint')!
+const modes=lab.querySelectorAll<HTMLButtonElement>('.modes [aria-pressed]')
+const result=document.querySelector<HTMLElement>('.picked')!
+const source=document.querySelector<HTMLSelectElement>('#source')!
+const entries=Array.from(source.querySelectorAll<HTMLOptionElement>('option[data-word]'))
+const reduce=matchMedia('(prefers-reduced-motion: reduce)')
+const pass=lab.querySelector<HTMLInputElement>('.pass')!
+const proof=board.querySelector<HTMLImageElement>('.proof')!
+const img=board.querySelector<HTMLImageElement>('#mark')!
+const options=lab.querySelector<HTMLElement>('.options')!
+const reading=lab.querySelector<HTMLElement>('.reading')!
+const captions=[
+ ['01　/　定基线','先看两道水平线。Hill 与 Token 的基线相距 250 个单位，给两行粗笔画留出呼吸的空间。'],
+ ['02　/　看字腔','沿着 T 看向 o。外圈宽约 152 个单位，中心留白约 44 个单位，缩小时仍能辨认出圆孔。'],
+ ['03　/　收笔','小写 k 的上斜笔与水平线约成 54.3°。辅助线退去，右上角的朱砂方点与 i 上的圆点相互呼应。']
+]
+const ridgeCaptions=[
+ ['01　/　立峰','左峰比右峰高 66 个单位。沿着两条水平辅助线看，山脊的重心略偏向左。'],
+ ['02　/　折返','从左峰沿斜线下行，再从谷底折向右峰。五个折点之间，墨线始终保持 34 个单位的宽度。'],
+ ['03　/　点睛','右峰上方留出 108 个单位的间隔，放下一枚 96 × 96 的朱砂方点。']
+]
+const kind=lab.querySelectorAll<HTMLButtonElement>('.kind button')
+const openStudy=lab.querySelector<HTMLAnchorElement>('.open-study')!
+const mountFiles=lab.querySelector<HTMLElement>('.mountFiles')!
+let mountain=true
+const tuning=lab.querySelector<HTMLElement>('.tuning')!
+const groups=Array.from(tuning.querySelectorAll<HTMLElement>('[data-params]'))
+const inputs=groups.map(group=>Array.from(group.querySelectorAll('input')))
+let draftURL='',signature=''
+function studyURL(index:number,values:number[]){
+ const key=index+'-'+values.join('-')
+ if(signature!==key){
+  const svg=index===0?ridgeStudy(values):wordStudy(lab.dataset.paths!,values)
+  const old=draftURL
+  draftURL=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}))
+  if(old)setTimeout(()=>URL.revokeObjectURL(old),1500)
+  signature=key
+ }
+ return draftURL
+}
+function compare(value:number){
+ cancelAnimationFrame(raf)
+ const final=value===100
+ const index=mountain?0:1
+ tuning.hidden=final
+ groups.forEach((group,i)=>group.hidden=i!==index)
+ const values=inputs[index].map(input=>{
+  input.nextElementSibling!.textContent=input.value
+  return Number(input.value)
+ })
+ const changed=inputs[index].some(input=>input.value!==input.defaultValue)
+ const study=changed&&!final?studyURL(index,values):mountain?'/brand-kit/ridge.svg':'/brand-kit/study.svg'
+ const clean=mountain?'/assets/brand-kit/symbol/hilltoken-symbol.svg':'/assets/brand-kit/logo/hilltoken-logo-square-paper.svg'
+ const src=final&&!mountain?img.dataset.master!:final?clean:study
+ img.dataset.kind=mountain?'ridge':'word'
+ board.classList.toggle('study',!final)
+ if(img.getAttribute('src')!==src)img.src=src
+ img.alt=final?(mountain?'山形标识':img.dataset.label!):(mountain?'山形':'字标')+'构造研究'
+ openStudy.href=src
+ if(proof.getAttribute('src')!==clean)proof.src=clean
+ proof.hidden=final||!value
+ proof.style.maskImage='linear-gradient(110deg, black '+(value*1.2-20)+'%, transparent '+(value*1.2)+'%)'
+ pass.value=String(value)
+ pass.style.setProperty('--progress',value+'%')
+ reading.hidden=final
+ options.hidden=!final||mountain
+ mountFiles.hidden=!final||!mountain
+ kind.forEach((b,i)=>b.setAttribute('aria-pressed',String(mountain===(i===0))))
+ modes.forEach((b,i)=>b.setAttribute('aria-pressed',String(value===i*100)))
+ const [a,b,c,d]=values
+ const diff=Math.abs(a-b)
+ ridgeCaptions[0][1]=(a===b?'两峰等高':(a>b?'左峰':'右峰')+'高出 '+diff+' 个单位')+'。左坡 '+(Math.atan2(a,240)*180/Math.PI).toFixed(1)+'°，右坡 '+(Math.atan2(b,204)*180/Math.PI).toFixed(1)+'°。'
+ ridgeCaptions[1][1]='谷底距基线 '+c+' 个单位。五个折点之间，墨线宽度为 '+d+'。'
+ ridgeCaptions[2][1]='右峰与朱砂方点下沿相距 '+(388-b)+' 个单位。'
+ captions[0][1]='基线相距 '+a+' 个单位，'+(b===0?'两行共用左侧起点。':'首行向'+(b>0?'右':'左')+'偏移 '+Math.abs(b)+' 个单位。')+'方点边长 '+c+'。'
+ const [label,body]=(mountain?ridgeCaptions:captions)[Math.min(2,Math.floor(value/33))]
+ reading.querySelector('small')!.textContent=label
+ reading.querySelector('p')!.textContent=body
+ hint.textContent=final?'下载标准原稿，返回手稿可继续调整。':'向右滑动对照标准原稿。'
+ pass.setAttribute('aria-valuetext',final?'原稿':label+' '+value+'%')
+}
+let raf=0
+function edit(){
+ cancelAnimationFrame(raf)
+ raf=requestAnimationFrame(()=>compare(0))
+}
+inputs.flat().forEach(input=>input.oninput=edit)
+tuning.querySelector<HTMLButtonElement>('.restore')!.onclick=()=>{
+ inputs[mountain?0:1].forEach(input=>input.value=input.defaultValue)
+ compare(0)
+}
+pass.oninput=()=>compare(+pass.value)
+kind.forEach((b,i)=>b.onclick=()=>{mountain=i===0;compare(+pass.value)})
+modes.forEach((b,i)=>b.onclick=()=>compare(i*100))
+lab.querySelector('.variants')!.addEventListener('change',()=>queueMicrotask(()=>compare(100)))
+compare(0)
+let chosen:HTMLOptionElement|undefined
+function pick(){
+ const pool=entries.filter(e=>e!==chosen)
+ chosen=pool[Math.floor(Math.random()*pool.length)]
+ result.hidden=false
+ result.querySelector('small')!.textContent='山外词典　/　'+chosen.dataset.word
+ result.querySelector('h3')!.textContent=chosen.dataset.title!
+ result.querySelector('p')!.textContent=chosen.dataset.desc!
+ result.querySelector('a')!.href=chosen.value
+ if(!reduce.matches)result.animate([{opacity:.3,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:280})
+}
+square.onclick=pick
+result.querySelector<HTMLButtonElement>('.again')!.onclick=pick
+result.querySelector<HTMLButtonElement>('.close')!.onclick=()=>{result.hidden=true;square.focus()}
+result.querySelector<HTMLButtonElement>('.send')!.onclick=()=>{
+ source.value=chosen!.value
+ source.dispatchEvent(new Event('change',{bubbles:true}))
+ document.querySelector<HTMLButtonElement>('#social [aria-pressed=true]')!.focus({preventScroll:true})
+ document.querySelector('#social')!.scrollIntoView({behavior:reduce.matches?'instant':'smooth'})
+}
+</script>
+<style>
+.markLab{display:grid;grid-template-columns:minmax(0,1fr) 47%;align-items:center;gap:6%}
+.frame{align-self:start;position:sticky;top:14px;grid-column:2;grid-row:1;border:1px solid var(--ink);padding:2.5%;width:100%}
+.settings{align-self:start;grid-column:1;grid-row:1;min-width:0}
+.markLab .modes{margin-top:18px;border-top:1px solid var(--rule);padding-top:10px;display:grid;grid-template-columns:auto 1fr auto}
+.markLab .links{justify-content:flex-start;gap:12px}
+.markLab .picked{margin-top:14px}
+.board{position:relative;width:100%;margin:auto;aspect-ratio:1;--base:#f5f2ea}
+.board:has(img[src*="-ink."]){--base:#141414}
+.board:has(img[src*="-white."]){--base:#fff}
+button{background:none;color:inherit;border:none;cursor:pointer;font:14px var(--sans);padding:0;min-height:44px}
+img{display:block;width:100%;height:auto;pointer-events:none}
+.frame,.board,.modes,.kind{user-select:none;-webkit-user-select:none}
+.frame{pointer-events:none}
+.kind,.extra,.mountFiles{display:flex;align-items:center;gap:18px;font-size:14px}
+.kind a,.extra button{margin-left:auto;white-space:nowrap}
+.kind a,.mountFiles a{color:var(--ink-2);text-decoration:underline;text-underline-offset:4px}
+.kind button{font:700 19px var(--serif);border-bottom:2px solid transparent}
+.kind [aria-pressed=true]{border-color:var(--signal);color:var(--signal-text)}
+.extra button{color:var(--signal-text)}
+.mountFiles{min-height:72px;flex-wrap:wrap;gap:12px}
+.mountFiles[hidden]{display:none}
+.markLab .modes{margin-top:0;border-top:none}
+.modes,.links{display:flex;gap:18px;align-items:center;justify-content:center;flex-wrap:wrap}
+.modes button{min-width:44px}
+.modes [aria-pressed=true],.send{color:var(--signal-text);text-decoration:underline;text-underline-offset:5px}
+.hint{font-size:13px;color:var(--ink-2)}
+.picked{background:var(--paper-2);padding:18px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.picked[hidden]{display:none}
+.picked small{color:var(--signal-text);font:12px var(--mono)}
+.picked h3{font:700 24px var(--serif);margin:5px 0}
+.picked p,.links{font-size:14px}
+.close{font-size:22px;min-width:30px}
+@media(max-width:760px){.markLab{display:flex;flex-direction:column;gap:26px}.frame{align-self:center;max-width:380px}.settings{width:100%}.picked{padding:14px}.links{gap:10px}}
+.markLab .modes{gap:clamp(8px,2vw,18px)}
+.pass{width:100%;margin:0;min-width:0;accent-color:var(--signal-text);cursor:ew-resize;height:40px}
+.reading,.options{margin:14px 0}
+.reading small{color:var(--signal-text);font:13px var(--mono)}
+.reading p{margin-top:6px;line-height:1.8;max-width:34em}
+.proof{position:absolute;inset:0;pointer-events:none}
+.proof[hidden]{display:none}
+@media(max-width:760px){.settings{display:flex;flex-direction:column}.settings .kind{order:-4}.settings .modes{order:-3;margin-top:0;border:0;padding:0}.settings .extra{order:-1;margin-bottom:12px}.settings .mountFiles,.settings .options,.settings .reading{order:-2;margin-top:0}}
+.pass{appearance:none;background:linear-gradient(to right,var(--signal-text) var(--progress),var(--rule) var(--progress)) center/100% 2px no-repeat}
+.pass::-webkit-slider-thumb{appearance:none;width:13px;height:13px;background:var(--signal);border:2px solid var(--paper);outline:1px solid var(--signal)}
+.pass::-moz-range-thumb{width:10px;height:10px;background:var(--signal);border:2px solid var(--paper);border-radius:0}
+.pass:focus-visible{outline-offset:0}
+@media(max-width:760px){.markLab{gap:10px}.extra{gap:6px}.hint{font-size:12px}.kind{gap:16px}}
+.reading{display:flex;align-items:baseline;gap:14px;margin:8px 0 0}
+.reading[hidden]{display:none}
+.reading small{white-space:nowrap}
+.reading p{font-size:13px}
+.kind{margin-top:10px}
+@media(max-width:760px){.frame{position:static;max-width:min(350px,39svh)}.settings .tuning{order:-2}.settings .reading{order:-1}.kind{margin-top:0}}
+</style>

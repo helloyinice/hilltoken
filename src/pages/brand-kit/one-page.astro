@@ -1,0 +1,34 @@
+---
+import {logo,colors,copy,rules,root} from '../../data/brand.js'
+---
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>A4 品牌指南 · HillToken｜山外有词</title><link rel="canonical" href="https://hilltoken.net/brand-kit/one-page/"/>
+<link rel="icon" href="/hilltoken-favicon.svg"/></head>
+<body><nav><a href="../">← 返回品牌素材</a><button onclick="window.print()">打印 / 保存 PDF</button></nav>
+<main><header><div><small>HILLTOKEN　 /　 BRAND GUIDE</small><h1>山外有词，词外有山。</h1><em>Tokens beyond the hill.</em></div><img src={logo} alt="主标识"/></header>
+<h2>01　品牌名称</h2><p>{copy[1][1]}</p>
+<p>正式署名为 HillToken｜山外有词，使用全角竖线，两侧不加空格。</p>
+<h2>02　标识与用途</h2>
+<div class="marks">{[['logo/hilltoken-logo-square-ink','反色字标 · 深色背景'],['lockup/hilltoken-lockup-inline-light','友链 · 中英署名'],['symbol/hilltoken-symbol','折线山脊 · 装饰'],['favicon/favicon','实心山形 · 浏览器']].map(([file,t])=><div><img src={root+file+'.svg'} alt={t}/>{t}</div>)}</div>
+<h2>03　色彩与字体</h2>
+<div>{colors.map(([n,v])=><div><i style={{background:v}}></i>{n} {v}</div>)}</div>
+<p>字标使用 Avenir Next Heavy 的转曲文件。中文标题用宋体，正文用系统无衬线字体。</p>
+<h2>04　使用规范</h2>
+{rules.map(([title,text])=><p><b>{title}　</b>{text}</p>)}
+<p>单行友链标识最小为 239 × 54 px。圆形字标仅四角透明，请保留圆内底色。</p>
+<footer>HillToken｜山外有词　 ·　 <a href="https://hilltoken.net/brand-kit/">hilltoken.net/brand-kit/</a></footer></main></body></html>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#ddd9d1;color:#141414;font:11pt/1.6 system-ui,sans-serif}
+main,nav{max-width:210mm;margin:auto;padding:14mm;background:#fff}
+nav,header,main>div{display:flex;justify-content:space-between;align-items:center;gap:10px}
+nav{padding:16px;background:none}a{color:inherit}button{background:#141414;color:white;border:0;padding:12px;cursor:pointer}
+header img{width:36mm}small{color:#b8320d;font-family:monospace}h1,h2,em{font-family:"Songti SC",serif}h1{font-size:23pt;margin:10px 0}
+h2,footer{border-top:1px solid #999;padding-top:3mm;margin:6mm 0 3mm;font-size:14pt}
+p{margin:2mm 0}main>div>div{flex:1;font-size:9pt;text-align:center}
+.marks img{display:block;width:100%;height:22mm;object-fit:contain;margin-bottom:2mm}
+i{display:block;height:10mm;border:1px solid #0002;margin-bottom:2mm}
+footer{font-size:10pt}
+@media screen and (max-width:720px){main{padding:20px}h1{font-size:21px}header img{width:26vw}main>div{display:grid;grid-template-columns:1fr 1fr}}
+@page{size:A4;margin:14mm}
+@media print{nav{display:none}main{padding:0}body{background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style>

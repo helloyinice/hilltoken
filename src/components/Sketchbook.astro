@@ -1,0 +1,21 @@
+---
+const groups=[
+ [['左峰高度',270,410,346],['右峰高度',230,330,280],['山谷高度',60,168,106],['山脊线宽',16,54,34]],
+ [['基线间距',220,290,250],['首行偏移',-32,96,0],['方点边长',40,100,72]]
+]
+---
+<div class="draft-tools">
+{groups.map((items,index)=><div data-params hidden={index===1}>
+{items.map(([title,min,max,value])=><label>{title}<input type="range" min={min} max={max} value={value} aria-label={title}/><span>{value}</span></label>)}
+</div>)}
+<div class="tools-foot"><span>画布 1024 × 1024　 /　单位 u</span><button class="restore">恢复初始值 ↺</button></div>
+</div>
+<style>
+.draft-tools{border-block:1px solid var(--rule);padding-top:8px}
+label,.tools-foot{display:flex;gap:14px;align-items:center;justify-content:space-between;font-size:14px}
+input{flex:1;min-width:0;height:32px;cursor:ew-resize;accent-color:var(--signal-text)}
+label span{text-align:right;width:34px;font:13px var(--mono)}
+.tools-foot{font:12px var(--mono);color:var(--ink-2)}
+button{background:none;border:0;padding:0;cursor:pointer;color:var(--signal-text);min-height:38px}
+@media(max-width:400px){.tools-foot{font-size:10px;gap:4px}}
+</style>

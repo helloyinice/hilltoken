@@ -1,0 +1,294 @@
+---
+import {articles,words} from '../lib/explore'
+const platforms=[
+ ['小红书','笔记封面','red',1080,1440,'#d91e43'],
+ ['抖音','竖屏封面','douyin',1080,1920,'#15151a'],
+ ['微信公众号','头条封面','wechat',900,383,'#07834b'],
+ ['Instagram','动态配图','instagram',1080,1350,'#b33083'],
+ ['Threads','讨论配图','threads',1080,1080,'#252525'],
+ ['X','横版配图','x',1600,900,'#206ca6']
+]
+---
+<section id="social">
+<div class="heading"><h2>社交分享</h2><span>选择平台，制作分享图</span></div>
+<div class="platforms" role="group" aria-label="平台">
+{platforms.map(([name,kind,id,w,h,color],i)=><button style={'--accent:'+color} data-id={id} data-kind={kind} data-w={w} data-h={h} aria-pressed={i===0}>{name}</button>)}
+</div>
+<div class="workspace">
+<div class="previewBox">
+<div class="post" data-mode="red">
+<div class="identity"><img width="30" height="30" src="/assets/brand-kit/social/hilltoken-avatar-1024.png" alt=""/>HillToken｜山外有词</div>
+<div class="caption"></div>
+<canvas width="1080" height="1440" aria-label="分享图片预览"></canvas>
+<div class="footline"></div>
+</div>
+<div class="meta" aria-live="polite"></div>
+</div>
+<div class="tools">
+<label>分享内容<select id="source">
+<option data-title="山外有词，词外有山。" data-desc="在 HillToken，读 AI 产业观察，翻山外词典，逛一逛实验室。" value="/">HillToken｜山外有词</option>
+{articles.map(a=><option data-title={a.title} data-desc={a.description} value={a.external}>{a.title}</option>)}
+<optgroup label="山外词典">{words.map(w=><option value={'/words/#'+w.id} data-word={w.en} data-title={w.name} data-desc={w.definition}>{w.name} · {w.en}</option>)}</optgroup>
+</select></label>
+<label>封面标题<input id="headline" maxlength="60" autocomplete="off"/></label>
+<label><span id="copyLabel">配文</span><textarea id="caption" rows="4"></textarea></label>
+<div class="terrain"><button id="regenerate">换一组线条 ↻</button><button id="undoRidge" disabled>上一组</button><button id="contours" aria-pressed="true">隐藏辅助线</button></div>
+<div class="actions"><button id="export">下载 PNG ↓</button><button id="copyPost">复制配文</button><button id="shareFile" hidden>系统分享 ↗</button></div>
+<div class="note" role="status"></div>
+<p>仅模拟排版。下载只含封面，配文可单独复制。切换平台会保留本页编辑。</p>
+</div>
+</div>
+</section>
+<script>
+import {peaks} from '../lib/ridgePoints'
+const box=document.querySelector<HTMLElement>('#social')!
+function get<T extends HTMLElement=HTMLElement>(selector:string){return box.querySelector<T>(selector)!}
+const source=get<HTMLSelectElement>('#source'),title=get<HTMLInputElement>('#headline'),caption=get<HTMLTextAreaElement>('#caption')
+const canvas=get<HTMLCanvasElement>('canvas'),ctx=canvas.getContext('2d')!
+const post=get('.post'),note=get('.note'),share=get<HTMLButtonElement>('#shareFile')
+const buttons=Array.from(box.querySelectorAll<HTMLButtonElement>('.platforms button'))
+const logo=new Image()
+logo.src='/assets/brand-kit/logo/hilltoken-logo-square-paper-512.png'
+const drafts=new Map<string,string>(), titles=new Map<string,string>()
+let active=buttons[0]
+const id=()=>active.dataset.id!
+const key=()=>source.value+'|'+id()
+const url=()=>'https://hilltoken.net'+source.value
+const heading=()=>title.value.trim()||source.selectedOptions[0].dataset.title!
+function template(){
+ const entry=source.selectedOptions[0].dataset
+ if(entry.word)return heading()+' · '+entry.word+'\n'+entry.desc+'\n'+url()+(['red','instagram','douyin'].includes(id())?'\n#山外词典 #HillToken':'')
+ const desc=source.selectedOptions[0].dataset.desc!.split('。')[0]+'。'
+ const h=heading()
+ switch(id()){
+ case 'red':return h+'\n'+desc+'\n\n#山外有词 #阅读笔记'
+ case 'douyin':return h+'\n#山外有词 #HillToken'
+ case 'wechat':return desc
+ case 'instagram':return h+'\n\n'+desc+'\n\n#HillToken #山外有词'
+ case 'threads':return desc+'\n\n你怎么看？\n'+url()
+ default:return h+'\n'+url()
+ }
+}
+const contours=get<HTMLButtonElement>('#contours')
+let showLines=true
+function toggleLines(on:boolean){
+ showLines=on
+ contours.setAttribute('aria-pressed',String(on))
+ contours.textContent=on?'隐藏辅助线':'显示辅助线'
+}
+contours.onclick=()=>{toggleLines(!showLines);draw()}
+const undo=get<HTMLButtonElement>('#undoRidge')
+function generate(style:number){
+ return {style,count:20+Math.floor(Math.random()*15),spread:.68+Math.random()*.44,
+  lean:Math.random()*.24-.12,bend:Math.random()*.22-.11}
+}
+let pattern=generate(Math.floor(Math.random()*5))
+const history:ReturnType<typeof generate>[]=[]
+get('#regenerate').onclick=()=>{
+ toggleLines(true)
+ history.push(pattern)
+ if(history.length>24)history.shift()
+ pattern=generate((pattern.style+1+Math.floor(Math.random()*4))%5)
+ undo.disabled=false
+ draw()
+}
+undo.onclick=()=>{
+ toggleLines(true)
+ pattern=history.pop()??pattern
+ undo.disabled=!history.length
+ draw()
+}
+
+function drawRidge(w:number,h:number,wide:boolean,ink:string){
+ const {count,style,spread,lean,bend}=pattern
+ const square=id()==='threads', vertical=id()==='douyin'
+ const left=w*(square?.17:wide?.635:.12),span=w*(square?.70:wide?.32:.81)
+ const base=h*(vertical?.65:wide?.76:.924)
+ const rise=(square||vertical)?span*346/792:Math.min(span*.56,h*(wide?.39:.23))*.92
+ const vertices=peaks.map(([x,y])=>[(x-116)/792,(672-y)/346])
+ ctx.save()
+ ctx.strokeStyle=ink
+ ctx.lineJoin='miter'
+ function trace(t:number,alpha:number,weight:number){
+  ctx.globalAlpha=alpha
+  ctx.lineWidth=weight
+  ctx.beginPath()
+  vertices.forEach(([x,y],i)=>{
+   const d=t*spread
+   let u=x+lean*d,v=y
+   switch(style){
+    case 0:u+=(x-.5)*d*.38;v-=d*(.66-y*.32);break
+    case 1:u+=(.5-x)*d*.78;v+=(.24-y)*d*.8;break
+    case 2:u+=(i%2?1:-1)*d*.11;v-=d*(i%2?.68:.22);break
+    case 3:u+=(x-.82)*d*.29;v-=d*(1.05-y)*.63;break
+    default:u+=(.5-x)*d*.3;v+=(.34-y)*d*1.15
+   }
+   u+=bend*Math.sin(Math.PI*t)*(i%2?1:-1)
+   ctx.lineTo(left+u*span,base-v*rise)
+  })
+  ctx.stroke()
+ }
+ // Fade only the fine contours, leaving the signature ridge crisp.
+ const fade=ctx.createLinearGradient(0,base-rise,0,vertical?h*.695:base+rise*.55)
+ fade.addColorStop(0,ink);fade.addColorStop(.75,ink);fade.addColorStop(1,ink+'00')
+ ctx.strokeStyle=fade
+ if(showLines)for(let j=count;j>0;j--)trace(j/count,.49-.36*j/count,Math.max(1,span*.00165))
+ ctx.strokeStyle=ink
+ trace(0,1,span*.011)
+ ctx.fillStyle='#ff4b18'
+ const dot=span*.07
+ ctx.fillRect(left+span*.84-dot/2,base-rise-dot*.95,dot,dot)
+ ctx.restore()
+}
+function draw(){
+ const w=canvas.width,h=canvas.height,mode=id()
+ const dark=mode==='douyin'||mode==='x'
+ const ink=dark?'#f5f2ea':'#171916'
+ ctx.fillStyle=dark?'#141c22':'#f5f2ea'
+ ctx.fillRect(0,0,w,h)
+ const wide=w>h, pad=w*.075
+ drawRidge(w,h,wide,ink)
+ const size=Math.min(w*.12,h*.18)
+ if(logo.naturalWidth)ctx.drawImage(logo,pad,h*.075,size,size)
+ ctx.fillStyle=ink
+ ctx.font='600 '+Math.min(w*.03,h*.046)+'px sans-serif'
+ ctx.fillText('HillToken｜山外有词',pad+size*1.16,h*.075+size*.62)
+ const maxWidth=w*(wide?.47:.84)
+ const maxHeight=h*(mode==='douyin'?.21:mode==='threads'?.29:wide?.45:.36)
+ let font=Math.min(w*(mode==='red'?.132:.115),h*.145),lines:string[]=[]
+ const chars=Array.from(heading())
+ do{
+  ctx.font='bold '+font+'px '+(mode==='red'||mode==='douyin'?'sans-serif':'"Songti SC",serif')
+  lines=['']
+  for(const ch of chars){
+   const n=lines.length-1
+   if(ctx.measureText(lines[n]+ch).width>maxWidth)lines.push(ch)
+   else lines[n]+=ch
+  }
+  if(lines.length*font*1.23<=maxHeight)break
+  font-=2
+ }while(font>10)
+ // Balance short headlines at a natural phrase boundary.
+ if(lines.length===2){
+  const candidates=chars.map((ch,i)=>[chars.slice(0,i+1).join(''),chars.slice(i+1).join('')])
+   .filter(([a,b])=>b && !/^[。，、？！：；]/.test(b) && ctx.measureText(a).width<=maxWidth && ctx.measureText(b).width<=maxWidth)
+  const score=([a,b]:string[])=>Math.abs(ctx.measureText(a).width-ctx.measureText(b).width)-(/[，。！？：]$/.test(a)?font*3:0)
+  candidates.sort((a,b)=>score(a)-score(b))
+  if(candidates.length)lines=candidates[0]
+ }
+ const center=h*(wide?.535:mode==='douyin'?.276:mode==='threads'?.375:.415)
+ lines.forEach((line,i)=>ctx.fillText(line,pad,center+(i-(lines.length-1)/2)*font*1.23+font*.34))
+ const word=source.selectedOptions[0].dataset.word
+ if(word&&lines.length===1){
+  ctx.font='500 '+Math.min(w*.042,h*.062)+'px sans-serif'
+  ctx.fillText(word,pad,center+font*.93,maxWidth)
+ }
+ ctx.font='500 '+Math.min(w*.027,h*.04)+'px monospace'
+ ctx.fillText('HILLTOKEN.NET',pad,h*(mode==='douyin'?.422:mode==='threads'?.575:wide?.84:.673))
+}
+function update(){
+ get('.caption').textContent=caption.value
+ get('.footline').textContent=id()==='wechat'?heading():id()==='red'?heading():''
+ note.textContent=''
+ draw()
+}
+function render(){
+ const {w,h,kind}=active.dataset
+ buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===active)))
+ canvas.width=Number(w);canvas.height=Number(h)
+ post.dataset.mode=id()
+ title.value=titles.get(source.value)??source.selectedOptions[0].dataset.title!
+ caption.value=drafts.get(key())??template()
+ get('#copyLabel').textContent=active.textContent+(id()==='wechat'?'摘要':'配文')
+ get('.meta').textContent=kind+'　'+w+' × '+h+' px'
+ update()
+}
+buttons.forEach(b=>b.onclick=()=>{active=b;render()})
+source.onchange=render
+title.oninput=()=>{
+ titles.set(source.value,title.value)
+ if(!drafts.has(key()))caption.value=template()
+ update()
+}
+caption.oninput=()=>{drafts.set(key(),caption.value);update()}
+get('#copyPost').onclick=async()=>{
+ try{await navigator.clipboard.writeText(caption.value);note.textContent='已复制配文'}
+ catch{caption.select();note.textContent='请手动复制选中的配文'}
+}
+function file(){
+ const name='HillToken-'+id()+'-'+canvas.width+'x'+canvas.height+'.png'
+ return new Promise<File>((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(new File([blob],name,{type:'image/png'})):reject()))
+}
+get('#export').onclick=async()=>{
+ try{
+ const png=await file(),a=document.createElement('a')
+ a.download=png.name;a.href=URL.createObjectURL(png);a.click()
+ setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+ }catch{note.textContent='生成失败，请重试'}
+}
+share.hidden=!navigator.canShare?.({files:[new File([''],'preview.png',{type:'image/png'})]})
+share.onclick=async()=>{
+ const text=caption.value
+ try{await navigator.share({files:[await file()],text})}
+ catch(e){if((e as Error).name!=='AbortError')note.textContent='此设备无法分享图片，请下载后手动发布'}
+}
+render()
+const exporting=get<HTMLButtonElement>('#export')
+exporting.disabled=share.disabled=true
+logo.decode().then(()=>{
+ draw()
+ exporting.disabled=share.disabled=false
+}).catch(()=>{note.textContent='字标未加载，请刷新页面'})
+</script>
+<style>
+#social{margin-top:18px;border-top:1px solid var(--rule);padding-top:20px}
+.heading,.identity,.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.heading h2{font:700 26px var(--serif)}
+.heading span,.meta,.tools p{font-size:13px;color:var(--ink-2)}
+.platforms{display:grid;grid-template-columns:repeat(6,1fr);margin:18px 0;gap:6px}
+button,input,textarea,select{font:inherit;color:inherit;border:1px solid var(--rule);background:var(--paper);padding:10px;min-height:44px}
+button{cursor:pointer;font-size:14px}
+button:hover{border-color:var(--ink)}
+.platforms button:before{content:'';display:inline-block;width:8px;height:8px;background:var(--accent);margin-right:8px;border-radius:50%}
+.platforms button[aria-pressed=true],#export{background:var(--ink);color:var(--paper)}
+.platforms button[aria-pressed=true]:before{outline:1px solid #fff}
+.workspace{display:grid;grid-template-columns:1.15fr 1fr;gap:5%;align-items:center}
+.previewBox{background:var(--paper-2);padding:24px 12px 12px;min-height:510px;display:grid;place-items:center;grid-template-rows:1fr auto;gap:14px}
+.post{background:white;color:#171717;display:flex;flex-direction:column;border:1px solid #0001;box-shadow:0 6px 24px #1414140d;width:min(100%,420px);padding:16px;border-radius:14px;font-size:14px;min-width:0}
+.identity{font-size:13px;font-weight:600;gap:9px;margin-bottom:12px}
+canvas{display:block;width:100%;height:auto;border-radius:8px}
+.caption,.footline{overflow-wrap:anywhere;white-space:pre-line}
+.caption{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;line-height:1.45;margin-bottom:12px}
+.footline{font-weight:600}
+.post[data-mode=red]{width:min(100%,262px);padding:0;overflow:hidden}
+[data-mode=red] canvas{border-radius:0}
+[data-mode=red] .identity{order:3;margin:6px 12px 12px}
+[data-mode=red] .footline{margin:10px 12px 0}
+[data-mode=red] .caption{display:none}
+.post[data-mode=douyin]{width:min(100%,238px);position:relative;background:#141c22;padding:0;color:white;overflow:hidden}
+[data-mode=douyin] .identity,[data-mode=douyin] .caption{position:absolute;bottom:12px;left:14px;right:28px;text-shadow:0 1px 4px black}
+[data-mode=douyin] .identity{top:72%;bottom:auto;margin:0}
+[data-mode=douyin] .caption{font-size:12px;bottom:14px;margin:0}
+[data-mode=wechat] .footline{margin-top:12px}
+[data-mode=wechat] .caption,[data-mode=instagram] .caption{order:4;margin:8px 0 0}
+.post[data-mode=instagram]{width:min(100%,300px)}
+.post[data-mode=threads]{width:min(100%,340px)}
+[data-mode=threads] canvas{width:88%;align-self:end}
+.tools{min-width:0}
+.tools label{display:block;font-weight:600;font-size:14px;margin-bottom:14px}
+.tools input,.tools textarea,.tools select{display:block;width:100%;font-size:16px;font-weight:400;line-height:1.5;margin-top:5px;border-radius:0;resize:vertical}
+.actions{gap:8px}
+#export{padding-inline:20px}
+.terrain{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:0 0 8px}
+#undoRidge:disabled{opacity:.4;cursor:default}
+#regenerate{color:var(--signal-text);border:none;padding-left:0}
+.note{color:var(--signal-text);font-size:13px;min-height:24px}
+@media(max-width:820px){
+.platforms{grid-template-columns:repeat(3,1fr)}
+.workspace{grid-template-columns:100%;gap:20px}
+.previewBox{min-height:0}
+.platforms button{padding:6px 1px;font-size:13px}
+.platforms button:before{margin-right:4px;width:6px;height:6px}
+}
+@media(max-width:365px){.platforms button:before{display:none}}
+</style>

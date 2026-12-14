@@ -1,0 +1,317 @@
+---
+const editions=[
+ ['Claude','余晖','Afterglow','da7757'],
+ ['DeepSeek','深潜','Soundings','4d6bff'],
+ ['Flint','棱线','Edges','000000'],
+ ['Google Gemini','星轨','Orbit','071d82'],
+ ['Z.ai','折叠','Fold','171b3e'],
+ ['OpenAI','回环','Loops','0fa37f'],
+ ['MiniMax','声纹','Echo','d91871'],
+ ['Meta','双峰','Twin Peaks','0064de'],
+ ['Qwen','交织','Weave','6336e8']
+]
+---
+<section id="pairings">
+<header><div><small>HILLTOKEN　 /　 COLOR STUDIES　 01—09</small><h2>九色山脊</h2></div><p><span class="desktop-tip">滑过预览，点击锁定，再点一次解锁。</span><span class="touch-tip">左右滑动浏览，轻触选择，长按锁定。</span></p></header>
+<div class="studio">
+<div class="palette">
+<div class="spines" role="group" aria-label="选择联名主题">
+{editions.map(([name,title,en,color],i)=><button style={'--swatch:#'+color} data-name={name} data-title={title} data-en={en} aria-label={name+' · '+title} aria-pressed="false" aria-current={i===0?"true":"false"}>
+<span>0{i+1}</span><img src={'/assets/brand-kit/studies/'+(i+1)+'.png'} alt="" draggable="false"/><b>{name}</b>
+</button>)}
+</div>
+<div class="selection"><div class="current" aria-live="polite"><small></small><h3></h3></div><button class="lock" aria-pressed="false">锁定当前</button></div>
+<div class="tools"><button data-layout="print" aria-pressed="true">艺术海报</button><button data-layout="card" aria-pressed="false">横版组合</button><button class="save" disabled>下载 PNG ↓</button></div>
+<p class="fine">HillToken 独立概念设计，未与所示品牌开展官方联名。</p>
+</div>
+<div class="stage"><canvas width="1080" height="1350" aria-label="联名设计预览"></canvas><canvas class="previous" aria-hidden="true" hidden></canvas></div>
+</div>
+</section>
+<script>
+const root=document.querySelector<HTMLElement>('#pairings')!
+const spines=Array.from(root.querySelectorAll<HTMLButtonElement>('.spines button'))
+const layouts=root.querySelectorAll<HTMLButtonElement>('[data-layout]')
+const art=root.querySelector('canvas')!
+const ctx=art.getContext('2d')!
+const save=root.querySelector<HTMLButtonElement>('.save')!
+import {peaks} from '../lib/ridgePoints'
+// Align the optical centers of the two symbols, independently of the source canvases.
+function drawSymbol(x:number,y:number,width:number){
+ ctx.save()
+ ctx.translate(x,y)
+ ctx.scale(width/792,width/792)
+ ctx.translate(-512,-457)
+ ctx.strokeStyle='#fff'
+ ctx.lineWidth=38
+ ctx.beginPath()
+ peaks.forEach(([px,py])=>ctx.lineTo(px,py))
+ ctx.stroke()
+ ctx.fillStyle='#ff4b18'
+ ctx.fillRect(740,188,96,96)
+ ctx.restore()
+}
+let selected=0,wide=false
+const paper='#f5f2ea'
+function label(str:string,x:number,y:number,size:number,face='monospace',align:CanvasTextAlign='left'){
+ ctx.font=size+'px '+face
+ ctx.textAlign=align
+ ctx.fillText(str,x,y)
+}
+function render(progress=1){
+ const b=spines[selected],img=b.querySelector('img')!
+ const {name,title,en}=b.dataset
+ const no='0'+(selected+1)
+ const color=b.style.getPropertyValue('--swatch')
+ const w=art.width=wide?1600:1080,h=art.height=wide?900:1350
+ if(progress===1){
+ art.setAttribute('aria-label','HillToken × '+name+' · '+title)
+ root.querySelector('.current small')!.textContent=no+' / 09　'+title+'　·　'+en
+ root.querySelector('.current h3')!.textContent='HillToken × '+name
+ }
+ ctx.fillStyle=paper;ctx.fillRect(0,0,w,h)
+ ctx.fillStyle='#191919'
+ label('HILLTOKEN   /   '+en!.toUpperCase(),55,69,24)
+ label('STUDY  '+no+' / 09',w-55,69,24,'monospace','right')
+ const top=110,base=h-130
+ ctx.fillStyle=color;ctx.fillRect(0,top,w,base-top)
+ const cx=wide?343:w/2
+ const cy=wide?386:330
+ const s=wide?156:122
+ const gap=wide?76:58
+ drawSymbol(cx-gap-s/2,cy,s)
+ ctx.strokeStyle=paper;ctx.lineWidth=2
+ ctx.beginPath();ctx.moveTo(cx-8,cy-8);ctx.lineTo(cx+8,cy+8);ctx.moveTo(cx+8,cy-8);ctx.lineTo(cx-8,cy+8);ctx.stroke()
+ // Use the central emblem viewport only. The reference captions are outside it.
+ const size=img.naturalWidth*.55
+ const side=s*[1.09,1.14,1.12,.98,1.08,.99,1.04,1.08,.99][selected]
+ ctx.drawImage(img,(img.naturalWidth-size)/2,(img.naturalHeight-size)/2,size,size,cx+gap+s*.35-side/2,cy-side/2,side,side)
+ ctx.fillStyle=paper
+ label('HillToken  ×  '+name,cx,cy+s*.39+46,wide?26:23,'Arial, sans-serif','center')
+ ctx.save()
+ ctx.beginPath();ctx.rect(0,top,w,base-top);ctx.clip()
+ if(wide){
+  // Place the ridge on the right, feathering the outer contours before the signature.
+  ctx.translate(570,-58)
+  const fade=ctx.createLinearGradient(0,0,185,0)
+  fade.addColorStop(0,'rgba(245,242,234,0)')
+  fade.addColorStop(1,paper)
+  ctx.strokeStyle=fade
+ }else{
+  ctx.translate(0,416)
+  ctx.scale(w/1024,.94)
+ }
+  // Variations follow the same five vertices as the site symbol.
+
+  const line=(pts:number[][],opacity:number,weight:number)=>{
+   ctx.globalAlpha=opacity;ctx.lineWidth=weight;ctx.beginPath()
+   pts.forEach(([x,y])=>ctx.lineTo(x,y));ctx.stroke()
+  }
+  for(let j=1;j<=36;j++){
+   const t=j/36*progress
+   const pts=peaks.map(([x,y],k)=>{
+    const u=x-512,v=y-530
+    switch(selected){
+     case 0:return [788+(x-788)*(1+t*.76),236+(y-236)*(1+t*.84)]
+     case 1:return [x+90*Math.sin(t*7+k)*t,y+360*t]
+     case 2:return [x+u*t*1.6,y+v*t*1.6]
+     case 3:return [512+u*Math.cos(t*2)-v*Math.sin(t*2),530+u*Math.sin(t*2)+v*Math.cos(t*2)]
+     case 4:return [x+(k%2?1:-1)*t*220,y+t*190]
+     case 5:return [512+u*(1-t),530+v*(1-t)]
+     case 6:return [x+50*t,y+Math.sin(k*1.8+t*3)*175*t+95*t]
+     case 7:return [x,y+(540-y)*2*t]
+     default:return [512+u*Math.cos(t*3.14),y+Math.sin(t*6.28+k)*t*135]
+    }
+   })
+   line(pts,(.58-.36*t)*progress,1.6)
+  }
+ ctx.strokeStyle=paper
+ line(peaks,1,wide?11:14)
+ ctx.restore()
+ ctx.fillStyle='#141414'
+ label('山外有词　/　'+title,55,h-69,34,'"Songti SC",serif')
+ label('HILLTOKEN.NET',55,h-30,20)
+ label('非官方联名概念',w-55,h-67,23,'sans-serif','right')
+ label('INDEPENDENT CONCEPT',w-55,h-30,20,'monospace','right')
+}
+const rack=root.querySelector<HTMLElement>('.spines')!
+const lock=root.querySelector<HTMLButtonElement>('.lock')!
+const previous=root.querySelector<HTMLCanvasElement>('.previous')!
+const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+const ready=spines.map(b=>b.querySelector('img')!.decode().then(()=>true,()=>false))
+let revision=0,locked=false,frame=0,last=-1,hasArt=false
+let fade:Animation|undefined
+function indicate(){
+ rack.classList.toggle('locked',locked)
+ lock.setAttribute('aria-pressed',String(locked))
+ lock.textContent=locked?'已锁定 · 解锁':'锁定当前'
+ spines.forEach((b,i)=>{
+  b.setAttribute('aria-current',String(i===selected))
+  b.setAttribute('aria-pressed',String(locked&&i===selected))
+ })
+}
+function stopMotion(){
+ cancelAnimationFrame(frame)
+ fade?.cancel()
+ previous.hidden=true
+}
+async function update(){
+ const rev=++revision
+ stopMotion()
+ save.disabled=true
+ indicate()
+ layouts.forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.layout==='card')===wide)))
+ const loaded=await ready[selected]
+ if(rev!==revision)return
+ if(!loaded){save.textContent='素材载入失败';return}
+ const animate=hasArt&&!reduced.matches
+ const now=performance.now()
+ const fast=now-last<135
+ last=now
+ if(animate&&art.width===(wide?1600:1080)){
+  previous.width=art.width;previous.height=art.height
+  previous.getContext('2d')!.drawImage(art,0,0)
+  previous.hidden=false
+  fade=previous.animate([{opacity:1},{opacity:0}],{duration:fast?95:250,easing:'ease-out'})
+  fade.onfinish=()=>{if(rev===revision)previous.hidden=true}
+ }
+ render()
+ hasArt=true
+ save.disabled=false
+ save.textContent='下载 PNG ↓'
+ if(!animate)return
+ // Keep the five-vertex line still while its surrounding contours open out.
+ const start=now+(fast?110:0)
+ function unfold(time:number){
+  if(rev!==revision)return
+  if(time>=start){
+   const t=Math.min(1,(time-start)/600)
+   render(.28+.72*(1-(1-t)**3))
+   if(t===1)return
+  }
+  frame=requestAnimationFrame(unfold)
+ }
+ render(.28)
+ frame=requestAnimationFrame(unfold)
+}
+function choose(i:number,pin=locked){
+ const changed=i!==selected
+ selected=i
+ locked=pin
+ if(changed)update()
+ else indicate()
+}
+function toggle(i:number){choose(i,!(locked&&i===selected))}
+lock.onclick=()=>toggle(selected)
+spines.forEach((b,i)=>{
+ b.onpointerenter=e=>{if(e.pointerType==='mouse'&&!locked)choose(i)}
+ b.onclick=e=>{
+  if(e.detail&&performance.now()<ignoreClickUntil)return
+  toggle(i)
+ }
+ b.onkeydown=e=>{
+  if(e.key==='Escape'){choose(selected,false);return}
+  if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return
+  e.preventDefault()
+  const next=e.key==='Home'?0:e.key==='End'?8:(i+(e.key==='ArrowRight'?1:8))%9
+  spines[next].focus({preventScroll:true})
+  if(!locked)choose(next)
+ }
+})
+let ignoreClickUntil=0
+function gestures(area:HTMLElement,isRack:boolean){
+ let id=-1,x=0,y=0,initial=0,index=0,timer=0,moved=false,held=false
+ function end(){
+  clearTimeout(timer)
+  id=-1
+ }
+ area.oncontextmenu=e=>{if(id!==-1||performance.now()<ignoreClickUntil)e.preventDefault()}
+ area.onpointerdown=e=>{
+  if(e.pointerType==='mouse'||!e.isPrimary)return
+  index=isRack?spines.indexOf((e.target as HTMLElement).closest('button')!):selected
+  if(index<0)return
+  id=e.pointerId;x=e.clientX;y=e.clientY;initial=selected;moved=held=false
+  area.setPointerCapture(id)
+  if(isRack)timer=window.setTimeout(()=>{
+   held=true
+   toggle(index)
+  },500)
+ }
+ area.onpointermove=e=>{
+  if(e.pointerId!==id||held)return
+  const dx=e.clientX-x,dy=e.clientY-y
+  if(Math.hypot(dx,dy)<9&&!moved)return
+  clearTimeout(timer)
+  moved=true
+  if(locked||Math.abs(dy)>Math.abs(dx))return
+  const rect=area.getBoundingClientRect()
+  if(isRack)choose(Math.max(0,Math.min(8,Math.floor((e.clientX-rect.left)*9/rect.width))))
+  else choose((initial+(Math.abs(dx)>36?(dx<0?1:-1):0)+9)%9)
+ }
+ area.onpointerup=e=>{
+  if(e.pointerId!==id)return
+  ignoreClickUntil=performance.now()+420
+  if(isRack&&!held&&!moved)choose(index)
+  end()
+ }
+ area.onpointercancel=area.onlostpointercapture=e=>{if(e.pointerId===id)end()}
+}
+gestures(rack,true)
+gestures(art,false)
+layouts.forEach(b=>b.onclick=()=>{
+ const next=b.dataset.layout==='card'
+ if(wide!==next){wide=next;update()}
+})
+save.onclick=()=>{
+ stopMotion()
+ render()
+ const a=document.createElement('a')
+ a.download='HillToken-'+spines[selected].dataset.name+'-'+(wide?'card':'poster')+'.png'
+ a.href=art.toDataURL('image/png')
+ a.click()
+}
+update()
+</script>
+<style>
+#pairings{padding:34px 0 48px;border-top:1px solid var(--rule)}
+header,.tools{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:10px}
+small{font:12px var(--mono);color:var(--signal-text)}
+h2,h3{font:700 30px var(--serif);margin:8px 0}
+p{color:var(--ink-2);font-size:14px}
+.studio{display:grid;grid-template-columns:1.25fr 1fr;align-items:center;gap:5%;margin-top:25px}
+.palette{min-width:0}
+.spines{display:grid;grid-template-columns:repeat(9,1fr);gap:3px;padding:14px 0}
+button{font:14px var(--sans);cursor:pointer;background:none;color:inherit;border:0;padding:0;min-height:44px}
+.spines button{display:flex;align-items:center;flex-direction:column;justify-content:space-between;background:var(--swatch);color:white;height:clamp(245px,23vw,332px);padding:14px 0;min-width:0;position:relative;transition:transform .25s,filter .25s}
+/* A fixed hit area prevents a raised bookmark from stealing adjacent hover events. */
+.spines,.stage{user-select:none;-webkit-user-select:none;touch-action:pan-y pinch-zoom;-webkit-touch-callout:none}
+.spines button>*{pointer-events:none}
+.spines button[aria-current=true]{transform:translateY(-12px);z-index:1;box-shadow:0 3px var(--ink)}
+.spines button[aria-current=true]:before{content:'';position:absolute;inset:0 -2px -12px;border-bottom:12px solid transparent;background:var(--swatch);background-clip:padding-box;pointer-events:auto;z-index:-1}
+.spines button[aria-current=true] img{transform:scale(1.09)}
+.spines img{transition:transform .22s}
+.spines.locked button[aria-current=false]{filter:saturate(.75)}
+.spines button[aria-pressed=true]:after,.lock[aria-pressed=true]:before{content:'';width:8px;height:8px;background:var(--signal);display:inline-block}
+.spines button[aria-pressed=true]:after{position:absolute;top:-4px;left:calc(50% - 4px);outline:2px solid var(--paper)}
+.selection{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.lock{white-space:nowrap;color:var(--ink-2);font-size:13px}
+.lock[aria-pressed=true]{color:var(--signal-text)}
+.lock:before{margin-right:7px}
+.stage{position:relative;min-width:0}
+.stage canvas{display:block}
+.stage .previous{position:absolute;inset:0;pointer-events:none}
+.stage .previous[hidden],.touch-tip{display:none}
+@media(hover:none),(pointer:coarse){.desktop-tip{display:none}.touch-tip{display:inline}}
+@media(max-width:460px){.selection h3{font-size:20px}.lock{font-size:12px}.current small{font-size:10px}}
+.spines span{font:12px var(--mono)}
+.spines b{writing-mode:vertical-rl;font:14px Arial,sans-serif;height:105px;text-align:right}
+.spines img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;object-position:center}
+.current{margin-top:16px}
+h3{font:28px var(--latin)}
+.tools{justify-content:flex-start;gap:18px;margin:16px 0}
+.tools [aria-pressed=true]{color:var(--signal-text);text-decoration:underline;text-underline-offset:6px}
+.save{margin-left:auto;background:var(--ink);color:var(--paper);padding:0 15px}
+.fine{font-size:12px}
+canvas{width:100%;height:auto;outline:1px solid var(--rule)}
+@media(max-width:780px){.studio{grid-template-columns:1fr;gap:18px}.spines button{height:170px;padding:9px 0}.spines b{font-size:11px;height:78px}.spines{gap:2px}.tools{gap:10px}.save{padding:0 9px}.tools button{font-size:13px}h3{font-size:24px}.current{margin-top:6px}}
+@media(prefers-reduced-motion:reduce){.spines button,.spines img{transition:none}}
+</style>

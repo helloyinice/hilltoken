@@ -1,0 +1,275 @@
+---
+import BrandMark from '../../components/BrandMark.astro'
+import Pairings from '../../components/Pairings.astro'
+import Social from '../../components/BrandSocial.astro'
+import Base from '../../layouts/BaseLayout.astro'
+import Header from '../../components/Header.astro'
+import Footer from '../../layouts/Footer.astro'
+import {root,logo,copy,colors,rules} from '../../data/brand.js'
+const pair=(name,stem,png=stem)=>({name,files:[stem+'.svg',png+'.png']})
+const themes=['light','dark']
+const groups=[
+ {id:'lockups',title:'友链标识',hint:'中英文并列署名。单行版最小显示尺寸为 239 × 54 px。',items:themes.flatMap((t,i)=>['inline','stacked'].map((s,j)=>pair(['单行','双行'][j]+' · '+['白底','黑底'][i],'lockup/hilltoken-lockup-'+s+'-'+t)))},
+ {id:'kit-symbol',title:'山形标识',hint:'折线山脊用于横幅和装饰。正式署名请用字标或友链标识。',items:['','-wide'].flatMap((s,j)=>['','-dark'].map((t,i)=>{
+ const file='symbol/hilltoken-symbol'+s+t
+ return pair(['方形','横版'][j]+' · '+['米纸','墨黑'][i],file,file+(j?'':'-1024'))
+ }))},
+ {id:'applications',title:'应用素材',hint:'小尺寸网站图标采用实心山形。点击任意预览图可放大查看。',items:[
+ {name:'网站图标',files:['favicon.svg','favicon.ico','favicon-16.png','favicon-32.png','apple-touch-icon-180.png'].map(f=>'favicon/'+f)},
+ {name:'头像 · 1024 × 1024',files:['social/hilltoken-avatar-1024.png']},
+ {name:'分享卡 · 1200 × 630',files:['social/hilltoken-og-1200x630.png']},
+ pair('A4 品牌海报','poster/hilltoken-brand-poster-a4'),
+ ...['wechat-cover-1080x1080','douyin-banner-1125x633'].flatMap((s,j)=>['paper','ink'].map((t,i)=>pair(['微信封面','抖音背景'][j]+' · '+['米纸','墨黑'][i],'social/hilltoken-'+s+'-'+t)))
+ ]}
+]
+const tabs=[['kit-logo','标识手稿'],['pairings','联名概念'],['social','社交分享'],...groups.map(g=>[g.id,g.title]),['kit-color','色彩与字体'],['kit-copy','官方介绍'],['kit-guidelines','使用规范']]
+const linkCode='<a href="https://hilltoken.net/"><img src="https://hilltoken.net'+root+'lockup/hilltoken-lockup-inline-light.svg" width="239" height="54" alt="HillToken｜山外有词"></a>'
+---
+<Base title="品牌素材 · HillToken｜山外有词" description="下载 HillToken｜山外有词官方字标、友链标识、山形标识和社交素材，复制品牌介绍与色值。">
+<Header/>
+<main id="main" class="wrap kit">
+<nav aria-label="品牌素材目录" class="contents">
+<div><strong>目录</strong><small>INDEX　/　09</small></div>
+{tabs.map(([id,title],i)=><a href={'#'+id}><span>{String(i+1).padStart(2,'0')}</span>{title}</a>)}
+</nav>
+<div id="top" class="intro">
+<small>HILLTOKEN / BRAND KIT / 2026</small>
+<h1>品牌素材<span aria-hidden="true"></span></h1>
+</div>
+<div id="kit-logo"><div id="sketchbook"></div>
+<BrandMark>
+<div class="choices">
+<h2>山外有词，词外有山。</h2>
+<p>HillToken 的两行字标与两座山峰，共用一枚朱砂方点。从字母的基线到山脊的转折，试着找出它们之间的呼应。</p>
+
+</div>
+<div slot="actions" class="row actions"><a class="btn btn-dark" href={root+'HillToken-Brand-Kit-20261214.zip'} download>下载全部素材 ↓</a><a href="./one-page/">A4 品牌指南 ↗</a></div>
+<div slot="variants" class="variants">
+{[['形状',['方形','圆形'],['square','circle']],['底色',['米纸','纯白','墨黑'],['paper','white','ink']]].map(([label,names,values],i)=>
+<fieldset><legend>{label}</legend>{Array.from(names).map((name,j)=><label><input type="radio" name={i?'color':'shape'} value={values[j]} checked={!j}/><span>{name}</span></label>)}</fieldset>)}
+<div class="row"><select aria-label="下载格式与尺寸" id="format">{[['.svg','SVG 矢量'],['-1024.png','PNG 1024 px'],['-512.png','PNG 512 px'],['-1280.png','PNG 1280 px'],['-3000.png','PNG 3000 px'],['-960.jpg','JPG 960 px']].map(([v,t])=><option value={v}>{t}</option>)}</select><a id="save" href={logo} download>下载字标 ↓</a></div>
+<p id="tip" aria-live="polite">米纸底方形提供全部尺寸。</p>
+</div></BrandMark></div>
+
+<Pairings/>
+<Social/>
+{groups.map(({id,title,hint,items},i)=><section id={id}>
+<small>0{i+1}</small><h2>{title}</h2><p>{hint}</p>
+<div class="gallery">{items.map(({name,files})=><article><button class="preview" aria-label={'放大'+name}><img src={root+files[0]} alt={name} loading="lazy"/></button>
+<h3>{name}</h3><div class="row">{files.map((f,j)=><a download aria-label={'下载'+name+' '+f.split('/').pop()} href={root+f}>{files.length===5?['SVG','ICO','PNG 16','PNG 32','Apple 180'][j]:f.split('.').pop()?.toUpperCase()} ↓</a>)}</div></article>)}</div>
+{i===0&&<details><summary>嵌入友链 · HTML</summary><code>{linkCode}</code><button data-text={linkCode}>复制代码</button></details>}
+</section>)}
+<section id="kit-color"><small>04</small><h2>色彩与字体</h2><p>点击色块复制色值。朱砂用于方点，浅底小字使用较深的朱砂色。</p>
+<div class="gallery">{colors.map(([name,value])=><button data-text={value}><i style={{background:value}}></i>{name}　{value}</button>)}</div>
+<div class="sample">
+<div class="paper"><small>HILLTOKEN　/　山外有词</small><strong>山外有词，词外有山。</strong><em>Tokens beyond the hill.</em></div>
+<div><h3>试排一句话</h3><input type="text" maxlength="40" aria-label="试排文字" placeholder="输入自己的句子"/>
+<div class="row">{['米纸','墨黑','朱砂'].map((name,i)=><button data-palette={i} aria-pressed={i===0}>{name}</button>)}<button id="resetSample">重置</button></div></div>
+</div>
+<div class="fonts"><b>山外有词</b> 宋体 · 中文标题　 /　 <em>Tokens beyond the hill.</em> Iowan Old Style · 英文展示</div>
+<p>正文优先使用系统无衬线字体。字标采用 Avenir Next Heavy，SVG 已转轮廓，无需安装字体。</p></section>
+<section id="kit-copy"><small>05</small><h2>官方介绍</h2><p id="kit-name">正式名称为「HillToken｜山外有词」，中间使用全角竖线，两侧不加空格。</p>
+{copy.map(([title,text])=><div class="excerpt"><h3>{title}</h3><p>{text}</p><button data-text={text}>复制介绍</button></div>)}</section>
+<section id="kit-guidelines"><small>06</small><h2>使用规范</h2>
+<div class="examples">{rules.map(([title,text],i)=><article><figure><img src={logo} alt=""/></figure><h3>{i?'×':'✓'}　{title}</h3><p>{text}</p></article>)}</div></section>
+<dialog aria-label="素材大图"><button autofocus id="closeArt">关闭 ×</button><img alt=""/>
+<div class="viewer"><button aria-label="上一张">←</button><span aria-live="polite"></span><button aria-label="下一张">→</button></div>
+<a download>下载原图 ↓</a></dialog><output role="status"></output>
+</main><Footer/></Base>
+<script>
+const mark=document.querySelector<HTMLImageElement>('#mark')!
+const format=document.querySelector<HTMLSelectElement>('#format')!
+const save=document.querySelector<HTMLAnchorElement>('#save')!
+const selected=(name:string)=>document.querySelector<HTMLInputElement>('input[name="'+name+'"]:checked')!
+function refresh(){
+ const shape=selected('shape'), color=selected('color')
+ const full=shape.value==='square'&&color.value==='paper'
+ if(!full&&format.selectedIndex>1)format.selectedIndex=1
+ Array.from(format.options).forEach((o,i)=>o.disabled=o.hidden=!full&&i>1)
+ const path='/assets/brand-kit/logo/hilltoken-logo-'+shape.value+'-'+color.value
+ mark.dataset.master=path+'.svg'
+ mark.dataset.label=shape.parentElement!.textContent!+color.parentElement!.textContent+'底字标'
+ if(!mark.closest('.study') && mark.dataset.kind==='word'){
+  mark.src=mark.dataset.master
+  mark.alt=mark.dataset.label
+ }
+ save.href=path+format.value
+ document.querySelector('#tip')!.textContent=full?'米纸底方形提供全部尺寸。':(shape.value==='circle'?'圆外四角透明。':'')+'更多尺寸请选米纸底方形。'
+}
+document.querySelector('.variants')!.addEventListener('change',refresh)
+window.addEventListener('pageshow',refresh)
+const dialog=document.querySelector<HTMLDialogElement>('.kit dialog')!
+const motion=matchMedia('(prefers-reduced-motion: reduce)')
+function reveal(el:HTMLElement){
+ if(!motion.matches)el.animate([{opacity:.45,transform:'translateY(5px)'},{opacity:1,transform:'translateY(0)'}],{duration:250})
+}
+function switches(selector:string,apply:(index:number)=>void){
+ const buttons=document.querySelectorAll<HTMLButtonElement>(selector)
+ buttons.forEach((btn,index)=>btn.onclick=()=>{
+  buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===btn)))
+  apply(index)
+ })
+}
+const paper=document.querySelector<HTMLElement>('.sample .paper')!
+const sentence=paper.querySelector('strong')!
+const initial=sentence.textContent!
+const input=document.querySelector<HTMLInputElement>('.sample input')!
+input.oninput=()=>sentence.textContent=input.value.trim()||initial
+switches('[data-palette]',i=>{
+ paper.dataset.theme=String(i)
+ reveal(sentence)
+})
+document.querySelector<HTMLButtonElement>('#resetSample')!.onclick=()=>{
+ input.value=''
+ sentence.textContent=initial
+ document.querySelector<HTMLButtonElement>('[data-palette]')!.click()
+}
+const previews=Array.from(document.querySelectorAll<HTMLButtonElement>('.kit .preview'))
+const zoom=dialog.querySelector('img')!
+const original=dialog.querySelector('a')!
+let current=0
+function show(index:number){
+ current=(index+previews.length)%previews.length
+ const img=previews[current].querySelector('img')!
+ zoom.src=original.href=img.src
+ original.textContent="下载原图 · "+img.src.split(".").pop()!.toUpperCase()+" ↓"
+ zoom.alt=img.alt
+ dialog.querySelector('span')!.textContent=(current+1)+' / '+previews.length+'　'+img.alt
+ if(!img.src.endsWith("study.svg"))reveal(zoom)
+}
+previews.forEach((btn,i)=>btn.onclick=()=>{
+ dialog.showModal()
+ show(i)
+})
+dialog.querySelectorAll('button').forEach((btn,i)=>btn.onclick=()=>i===0?dialog.close():show(current+(i===1?-1:1)))
+dialog.onkeydown=e=>{
+ if(e.key==='ArrowLeft')show(current-1)
+ if(e.key==='ArrowRight')show(current+1)
+}
+dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
+let startX=0,startY=0
+zoom.ontouchstart=e=>{startX=e.touches[0].clientX;startY=e.touches[0].clientY}
+zoom.ontouchend=e=>{
+ const dx=e.changedTouches[0].clientX-startX
+ if(Math.abs(dx)>Math.max(48,Math.abs(e.changedTouches[0].clientY-startY)))show(current-Math.sign(dx))
+}
+const status=document.querySelector('.kit output')!
+let timer:number
+document.querySelectorAll<HTMLElement>('.kit [data-text]').forEach(btn=>btn.onclick=async()=>{
+ const text=btn.dataset.text!
+ try{await navigator.clipboard.writeText(text)}
+ catch{window.prompt('请选中并复制',text);return}
+ status.textContent='已复制'+(text.startsWith('#')?' '+text:'')
+ clearTimeout(timer)
+ timer=window.setTimeout(()=>status.textContent='',1800)
+})
+</script>
+<style>
+.kit{padding-block:clamp(30px,5vw,76px);font-size:15px}
+.kit small{font:12px var(--mono);letter-spacing:.1em;color:var(--signal-text)}
+.kit h1,.kit h2,.fonts b{font-family:var(--serif);line-height:1.25}
+.kit h2{font-size:30px;margin:8px 0 14px}
+.kit h3{font-size:15px;margin-top:14px}
+.kit p{color:var(--ink-2)}
+.row,nav,fieldset{display:flex;align-items:center;gap:6px 16px;flex-wrap:wrap}
+.kit a,.kit button,.kit select{font-size:14px}
+.kit button,.kit select{font-family:inherit;cursor:pointer;color:inherit;background:none;border:0;padding:0;min-height:44px}
+.kit a{display:inline-flex;align-items:center;min-height:44px}
+.kit button:hover,.kit a:not(.btn):hover,#save,.excerpt button,details button{color:var(--signal-text)}
+.kit .preview,figure{display:grid;width:100%;place-items:center;background:var(--paper-2);height:180px;cursor:zoom-in;overflow:hidden}
+.kit .preview img{width:83%;height:140px;object-fit:contain;transition:transform .22s}
+.preview:hover img{transform:scale(1.04)}
+fieldset{margin:0 0 10px;padding:0;border:0;gap:6px}
+legend{float:left;line-height:44px;margin-right:8px;font-size:14px}
+label{position:relative;cursor:pointer}
+label input{position:absolute;opacity:0}
+#kit-logo label span,.kit select{display:inline-grid;place-items:center;min-height:44px;padding:0 12px;border:1px solid var(--rule)}
+input:checked+span{background:var(--ink);color:var(--paper)}
+input:focus-visible+span{outline:2px solid var(--signal)}
+.kit select{background:var(--paper);margin:6px 0}
+#tip{font-size:13px;margin-top:6px}
+nav{margin-top:42px;padding:8px 0;border-block:1px solid var(--rule);gap:0 26px}
+.kit section{padding:42px 0;border-bottom:1px solid var(--rule)}
+.gallery,.examples{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 18px;margin-top:24px}
+.gallery .row{gap:0 12px}
+.gallery a{font:13px var(--mono)}
+details{margin-top:14px}
+summary{cursor:pointer}
+code{display:block;overflow-wrap:anywhere;padding:14px;background:var(--paper-2)}
+.gallery button[data-text]{text-align:left;font:14px var(--mono)}
+i{display:block;height:90px;margin-bottom:10px;border:1px solid var(--rule)}
+.fonts{margin:28px 0 12px}
+.fonts b,.fonts em{display:inline-block;font-size:24px;margin-right:12px}
+.fonts em{font-family:var(--latin)}
+.excerpt{display:grid;grid-template-columns:120px 1fr 88px;gap:20px;align-items:baseline;margin-top:20px;padding-top:12px;border-top:1px solid var(--rule)}
+.examples{grid-template-columns:repeat(3,1fr)}
+figure{cursor:default}
+figure img{width:112px}
+.examples article:nth-child(2) img{transform:scaleX(1.45)}
+.examples article:last-child img{transform:rotate(-15deg)}
+dialog{padding:12px 20px 24px;border:none;background:var(--paper-2);color:var(--ink);text-align:right}
+dialog::backdrop{background:#000a}
+dialog img{display:block;width:min(75vw,850px);height:68vh;object-fit:contain}
+output:not(:empty){position:fixed;bottom:32px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 20px;z-index:20}
+@media(max-width:1000px){
+
+.gallery{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:660px){
+.examples{grid-template-columns:1fr;gap:18px}
+.kit h2{font-size:24px}
+.kit section{padding:28px 0}
+nav{margin-top:22px;gap:0 16px}
+.gallery{gap:16px 12px}
+.gallery .preview{height:140px}
+.gallery .preview img{height:112px}
+.excerpt{grid-template-columns:1fr auto;gap:8px}
+.excerpt p{grid-column:1/-1;grid-row:2}
+}
+@media(max-width:480px){
+#applications .gallery,#lockups .gallery{grid-template-columns:1fr}
+.gallery button[data-text]{font-size:12px}
+}
+.viewer{display:flex;align-items:center;justify-content:center;gap:16px}
+.sample button{min-width:44px}
+.kit [aria-pressed=true]{color:var(--signal-text);text-decoration:underline;text-underline-offset:6px}
+.sample{margin-top:28px;display:grid;grid-template-columns:1.6fr 1fr;align-items:center;gap:24px}
+.paper{background:#f5f2ea;color:#141414;border:1px solid var(--rule);padding:clamp(20px,3vw,40px);overflow-wrap:anywhere}
+.paper small{color:#b8320d}
+.paper[data-theme="1"]{background:#141414;color:#f5f2ea}
+.paper[data-theme="1"] small{color:#ff875f}
+.paper[data-theme="2"]{background:#ff4b18;color:#141414}
+.paper[data-theme="2"] small{color:inherit}
+.paper strong{display:block;font:700 clamp(22px,3vw,36px) var(--serif);margin:22px 0 8px}
+.paper em{font:italic 18px var(--latin)}
+.sample input{box-sizing:border-box;width:100%;padding:12px;margin:10px 0;background:transparent;border:1px solid var(--rule);font:16px var(--sans);color:inherit}
+.viewer{justify-content:space-between;text-align:center;font-size:14px}
+.viewer button{width:44px;font-size:21px;flex:none}
+dialog img{height:min(62dvh,700px);touch-action:pan-y pinch-zoom}
+dialog a{color:var(--signal-text)}
+@media(max-width:660px){.sample{grid-template-columns:1fr;gap:4px}}
+@media(prefers-reduced-motion:reduce){.kit .preview:hover img{transform:none}.kit .preview img{transition:none}}
+.kit{padding-top:clamp(28px,4vw,60px)}
+.intro{background:linear-gradient(90deg,var(--signal) 5%,var(--ink) 5%) bottom/100% 2px no-repeat;padding-bottom:clamp(16px,2vw,30px)}
+.intro small{color:var(--ink-2);letter-spacing:.16em;display:flex;align-items:center;gap:11px}
+.intro small:before,.intro h1 span{content:'';display:inline-block;background:var(--signal);width:7px;height:7px}
+.intro h1{font-size:clamp(52px,7vw,94px);margin:clamp(16px,2vw,30px) 0 0;line-height:1.12}
+.intro h1 span{width:.16em;height:.16em;margin-left:.1em;vertical-align:.12em}
+#kit-logo{margin:clamp(24px,3vw,40px) 0 48px}
+.choices h2{font-size:23px;margin:0 0 16px}
+.choices>p{max-width:38em;line-height:1.85}
+.actions{margin:20px 0 24px;gap:10px}
+.actions a:not(.btn){border:1px solid var(--ink);padding:0 14px}
+@media(max-width:760px){.intro small{font-size:11px}.actions a{font-size:13px}.choices h2{font-size:21px}}
+.kit{padding-top:0}
+.contents{display:grid;grid-template-columns:repeat(10,auto);align-items:center;justify-content:space-between;gap:6px;margin:0 0 20px;padding:14px 0;border-top:0}
+.contents strong{display:block;font:700 17px var(--serif)}
+.contents small{font-size:10px}
+.contents a{display:grid;align-content:center;gap:5px;line-height:1.35}
+.contents span{color:var(--signal-text);font:11px var(--mono)}
+.contents a:hover span{transform:translateX(3px)}
+@media(max-width:970px){.contents{grid-template-columns:repeat(3,1fr)}.contents div{display:none}.contents a{justify-content:center}}
+@media(max-width:580px){.contents{gap:6px 2px;padding:8px 0;margin-bottom:22px}.contents a{font-size:12px}.contents span{font-size:10px}}
+.actions{margin:14px 0 0}
+@media(max-width:970px){.contents a{display:flex;gap:6px;min-height:32px}.contents{gap:0;padding-block:6px}}
+</style>
